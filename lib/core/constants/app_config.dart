@@ -4,7 +4,7 @@ const bool kE2E = bool.fromEnvironment('E2E');
 
 const String kWorkerUrl = String.fromEnvironment(
   'WORKER_URL',
-  defaultValue: 'https://YOUR-PAYMENTS-WORKER.workers.dev',
+  defaultValue: 'https://restaurant-payments.trahib-sa.workers.dev',
 );
 
 // عناوين الواجهات المستقلة: العميل، والموظفون (الإدارة والمناديب)، والمطبخ. لكل

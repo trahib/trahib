@@ -108,7 +108,7 @@ ra(d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v){return A.BI(d,e,f,g,h,i,j,"Lalezar",k,
 b_x(d){var x=0,w=A.t(y.H)
 var $async$b_x=A.o(function(e,f){if(e===1)return A.p(f,w)
 for(;;)switch(x){case 0:x=2
-return A.i(A.pw("https://YOUR-PAYMENTS-WORKER.workers.dev/orders/acknowledge-unavailable",A.ac(["orderId",d.a,"itemIds",d.x2],y.N,y.z),"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$b_x)
+return A.i(A.pw("https://restaurant-payments.trahib-sa.workers.dev/orders/acknowledge-unavailable",A.ac(["orderId",d.a,"itemIds",d.x2],y.N,y.z),"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$b_x)
 case 2:return A.q(null,w)}})
 return A.r($async$b_x,w)},
 UM(d){var x=0,w=A.t(y.H),v,u,t
@@ -851,4 +851,4 @@ D.aJg=new A.ar("\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0637\u0644\u0628",n
 D.aJE=new A.ar("\u0627\u062e\u062a\u0631 \u0623\u0635\u0646\u0627\u0641\u0627\u064b \u0628\u062f\u064a\u0644\u0629",null,null,null,null,null,null,null,null,null,null)
 D.aJY=new A.ar("\u0627\u0644\u0645\u0637\u0628\u062e \u0623\u0641\u0627\u062f\u0646\u0627 \u0628\u0623\u0646 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0627\u0644\u062a\u0627\u0644\u064a\u0629 \u063a\u064a\u0631 \u0645\u062a\u0648\u0641\u0631\u0629 \u062d\u0627\u0644\u064a\u0627\u064b:",null,null,null,null,null,null,null,null,null,null)
 D.aKA=new A.ar("\u062a\u062a\u0628\u0639 \u0627\u0644\u0637\u0644\u0628",null,null,null,null,null,null,null,null,null,null)})()};
-(a=>{a["XJFVvvZkqq1oWW120rstVGqOygg="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["Cf7odo1qg9VUrBltdxwOwQ/ISVM="]=a.current})($__dart_deferred_initializers__);

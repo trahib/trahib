@@ -35718,7 +35718,7 @@ case 3:return A.q(null,r)}})
 return A.r($async$PO,r)},
 aGT(a,b){var s=0,r=A.t(t.u),q,p,o,n,m,l
 var $async$aGT=A.o(function(c,d){if(c===1)return A.p(d,r)
-for(;;)switch(s){case 0:p=A.d4("https://YOUR-PAYMENTS-WORKER.workers.dev/staff/verify-reset-otp",0,null)
+for(;;)switch(s){case 0:p=A.d4("https://restaurant-payments.trahib-sa.workers.dev/staff/verify-reset-otp",0,null)
 o=t.N
 n=A.ac(["Content-Type","application/json"],o,o)
 s=3
@@ -35736,7 +35736,7 @@ case 1:return A.q(q,r)}})
 return A.r($async$aGT,r)},
 aGK(a,b,c){var s=0,r=A.t(t.H),q,p,o,n,m
 var $async$aGK=A.o(function(d,e){if(d===1)return A.p(e,r)
-for(;;)switch(s){case 0:q=A.d4("https://YOUR-PAYMENTS-WORKER.workers.dev/staff/reset-password-otp",0,null)
+for(;;)switch(s){case 0:q=A.d4("https://restaurant-payments.trahib-sa.workers.dev/staff/reset-password-otp",0,null)
 p=t.N
 o=A.ac(["Content-Type","application/json"],p,p)
 s=2
@@ -35762,7 +35762,7 @@ case 6:s=4
 break
 case 5:d=null
 case 4:j=d
-i=A.d4("https://YOUR-PAYMENTS-WORKER.workers.dev/customer/login-otp",0,null)
+i=A.d4("https://restaurant-payments.trahib-sa.workers.dev/customer/login-otp",0,null)
 h=t.N
 g=A.ac(["Content-Type","application/json"],h,h)
 h=A.C(h,h)
@@ -35828,7 +35828,7 @@ return a},
 PQ(a,b){var s=0,r=A.t(t.S),q,p,o,n,m,l,k
 var $async$PQ=A.o(function(c,d){if(c===1)return A.p(d,r)
 for(;;)switch(s){case 0:o=A.bVd(a)
-n=A.d4(b?"https://YOUR-PAYMENTS-WORKER.workers.dev/staff/otp/send":"https://YOUR-PAYMENTS-WORKER.workers.dev/otp/send",0,null)
+n=A.d4(b?"https://restaurant-payments.trahib-sa.workers.dev/staff/otp/send":"https://restaurant-payments.trahib-sa.workers.dev/otp/send",0,null)
 m=t.N
 l=A.ac(["Content-Type","application/json"],m,m)
 s=3
@@ -35992,7 +35992,7 @@ return A.r($async$pw,r)},
 b05(a){var s=0,r=A.t(t.kw),q,p,o
 var $async$b05=A.o(function(b,c){if(b===1)return A.p(c,r)
 for(;;)switch(s){case 0:s=3
-return A.i(A.pw("https://YOUR-PAYMENTS-WORKER.workers.dev/orders",a,"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$b05)
+return A.i(A.pw("https://restaurant-payments.trahib-sa.workers.dev/orders",a,"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$b05)
 case 3:p=c
 o=J.ab(p)
 if(o.i(p,"orderId")==null)throw A.e(B.VR)
@@ -36004,7 +36004,7 @@ return A.r($async$b05,r)},
 b_B(a){var s=0,r=A.t(t.CM),q,p,o,n
 var $async$b_B=A.o(function(b,c){if(b===1)return A.p(c,r)
 for(;;)switch(s){case 0:s=3
-return A.i(A.pw("https://YOUR-PAYMENTS-WORKER.workers.dev/checkouts",a,"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$b_B)
+return A.i(A.pw("https://restaurant-payments.trahib-sa.workers.dev/checkouts",a,"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$b_B)
 case 3:o=c
 n=J.ab(o)
 if(n.i(o,"checkoutId")==null||typeof n.i(o,"amountHalalas")!="number")throw A.e(B.VR)
@@ -36017,7 +36017,7 @@ return A.r($async$b_B,r)},
 ahz(a,b,c){var s=0,r=A.t(t.oV),q,p,o
 var $async$ahz=A.o(function(d,e){if(d===1)return A.p(e,r)
 for(;;)switch(s){case 0:s=3
-return A.i(A.pw("https://YOUR-PAYMENTS-WORKER.workers.dev/checkouts/return",A.ac(["checkoutId",a,"status",b,"paymentId",c],t.N,t.z),"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$ahz)
+return A.i(A.pw("https://restaurant-payments.trahib-sa.workers.dev/checkouts/return",A.ac(["checkoutId",a,"status",b,"paymentId",c],t.N,t.z),"\u062a\u0639\u0630\u0651\u0631 \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628\u060c \u062d\u0627\u0648\u0644 \u0645\u062c\u062f\u062f\u0627\u064b"),$async$ahz)
 case 3:p=e
 o=J.ab(p)
 q=new A.ax8(A.az(o.i(p,"orderId")),A.az(o.i(p,"paymentStatus")))
@@ -123508,7 +123508,7 @@ a4=a2.a
 b0=a2.c
 b1=d.b
 b7=b7.a.a
-c2=B.ay.jP(A.ac(["checkoutId",a0,"amount",a4,"method",g.b,"project",b0,"key","","label","\u0645\u0637\u0627\u0639\u0645 \u062a\u0631\u0627\u062d\u064a\u0628","phone",b1,"api","https://YOUR-PAYMENTS-WORKER.workers.dev"],b8,t.K),null)
+c2=B.ay.jP(A.ac(["checkoutId",a0,"amount",a4,"method",g.b,"project",b0,"key","","label","\u0645\u0637\u0627\u0639\u0645 \u062a\u0631\u0627\u062d\u064a\u0628","phone",b1,"api","https://restaurant-payments.trahib-sa.workers.dev"],b8,t.K),null)
 window.sessionStorage.setItem("app_checkout",c2)
 window.sessionStorage.setItem("app_order_note",b7)
 window.location.href="/pay.html"
@@ -132261,7 +132261,7 @@ if(s==null){throw"DeferredLoading state error: code with hash '"+a+"' was not lo
 v.deferredInitialized[a]=true},
 deferredLibraryParts:{tracking:[0,1,2,3,4,5,6,7,8],support:[9,10,0,11,12,2,13,14],support_ticket:[9,15,11,16,17],admin:[9,10,0,1,15,11,12,2,3,4,18,16,13,7,19,20,21],driver:[10,1,3,18,6,19,22],game:[5,23],location_picker:[9,10,0,1,15,12,4,18,20]},
 deferredPartUris:["main.dart.js_9.part.js","main.dart.js_8.part.js","main.dart.js_5.part.js","main.dart.js_4.part.js","main.dart.js_3.part.js","main.dart.js_6.part.js","main.dart.js_7.part.js","main.dart.js_2.part.js","main.dart.js_1.part.js","main.dart.js_15.part.js","main.dart.js_16.part.js","main.dart.js_13.part.js","main.dart.js_14.part.js","main.dart.js_12.part.js","main.dart.js_10.part.js","main.dart.js_19.part.js","main.dart.js_18.part.js","main.dart.js_17.part.js","main.dart.js_23.part.js","main.dart.js_24.part.js","main.dart.js_25.part.js","main.dart.js_22.part.js","main.dart.js_26.part.js","main.dart.js_20.part.js"],
-deferredPartHashes:["/o+XAtizPzrT7QHRGCbCmGjOoeM=","TLDqoo+y7jCh9yYatqDqbG8aWjY=","e1wa4pgaahWf71s2LSJaUch7FcI=","OcDXGMNVHirPifBXeWq1FEVZ+Z8=","wOhTAClT87obuwF7xLVsfTLHjJI=","Iu52diGSrWZNc3zGPWlycy4zuAs=","dhYdimyS+5mWanmn0AZ8sWyqNw8=","3giQ9A2wF0EwknI1cfZjgSrZacY=","XJFVvvZkqq1oWW120rstVGqOygg=","PzJ5gim+YJD9u0z101NkGAul3GA=","IVQoWcpy/A2M3lJ6vb7/NSD/+IQ=","budhqNRFw+6IZzTWP7exznk+TZ8=","JxX4XrLs5eJ7jc3Rtdxt+XQpg4I=","oOowY2cQE8CaDYJujK3bL+dIyOM=","bs7sCqZUjewHC9UCxLSel4kFYQ0=","M8aSa7hnUlek+Snlg15a+oBvHxQ=","f8IK/Qpv1aM670AeqDmOs/1zqdY=","2b+CYprZMbBN+yyMirNThgp7VyA=","6IqY5C1uyLbYJNs3cXWy15YRo8Q=","J2Pmuk9VhmKik9sNl0YeP/rCuhk=","lEjEHG3rQmSEY4PDWc9HnD7WqA0=","7CGj59I8uL34Hd0fLvr+XpRTLGs=","reiJrAjT8lr6s6rwg5TdCQwrpcg=","usBdj/glIxV0L7yfGafATqeULmU="],
+deferredPartHashes:["/o+XAtizPzrT7QHRGCbCmGjOoeM=","TLDqoo+y7jCh9yYatqDqbG8aWjY=","e1wa4pgaahWf71s2LSJaUch7FcI=","OcDXGMNVHirPifBXeWq1FEVZ+Z8=","wOhTAClT87obuwF7xLVsfTLHjJI=","Iu52diGSrWZNc3zGPWlycy4zuAs=","dhYdimyS+5mWanmn0AZ8sWyqNw8=","3giQ9A2wF0EwknI1cfZjgSrZacY=","Cf7odo1qg9VUrBltdxwOwQ/ISVM=","PzJ5gim+YJD9u0z101NkGAul3GA=","IVQoWcpy/A2M3lJ6vb7/NSD/+IQ=","budhqNRFw+6IZzTWP7exznk+TZ8=","JxX4XrLs5eJ7jc3Rtdxt+XQpg4I=","oOowY2cQE8CaDYJujK3bL+dIyOM=","bs7sCqZUjewHC9UCxLSel4kFYQ0=","M8aSa7hnUlek+Snlg15a+oBvHxQ=","f8IK/Qpv1aM670AeqDmOs/1zqdY=","2b+CYprZMbBN+yyMirNThgp7VyA=","6IqY5C1uyLbYJNs3cXWy15YRo8Q=","J2Pmuk9VhmKik9sNl0YeP/rCuhk=","lEjEHG3rQmSEY4PDWc9HnD7WqA0=","eDhs9NTYotDZuWF7VLSy45YPbTQ=","reiJrAjT8lr6s6rwg5TdCQwrpcg=","usBdj/glIxV0L7yfGafATqeULmU="],
 typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},
 mangledGlobalNames:{l:"int",D:"double",eo:"num",c:"String",A:"bool",bs:"Null",n:"List",B:"Object",a3:"Map",ax:"JSObject"},
 mangledNames:{},
