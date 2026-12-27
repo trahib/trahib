@@ -5,7 +5,7 @@ import 'dart:convert';
 import '../config/tenant.dart';
 
 class CloudinaryService {
-  static const String cloudName = 'YOUR_CLOUDINARY_CLOUD';
+  static const String cloudName = Tenant.cloudinaryCloudName;
 
   // رابط Cloudflare Worker الذي ينفّذ الحذف الموقّع (cloudflare/worker.js)
   static const String _deleteWorkerUrl = Tenant.imageWorkerUrl;
@@ -96,14 +96,30 @@ class CloudinaryService {
     String fileName,
     Map<String, String> signBody,
   ) async {
+    if (cloudName.isEmpty) {
+      throw Exception('رفع الصور غير مفعّل بعد: لم يُضبط حساب Cloudinary');
+    }
     final url = Uri.parse(
       'https://api.cloudinary.com/v1_1/$cloudName/image/upload',
     );
 
-    final signed = await _signUpload(signBody);
+    final Map<String, String> fields;
+    if (Tenant.imageWorkerConfigured) {
+      fields = await _signUpload(signBody);
+    } else {
+      // بلا خادم الصور: رفع غير موقّع بإعداد Cloudinary، للإدارة فقط (صور المنيو
+      // والشعار والبانرات). إيصالات العملاء خاصة فلا تُرفع إلا بتوقيع الخادم
+      if (signBody.containsKey('receiptOrderId')) {
+        throw Exception('رفع الإيصال غير متاح حالياً، اختر طريقة دفع أخرى');
+      }
+      if (FirebaseAuth.instance.currentUser == null) {
+        throw Exception('تعذّر رفع الملف، سجّل الدخول وحاول مجدداً');
+      }
+      fields = {'upload_preset': Tenant.cloudinaryUploadPreset};
+    }
 
     final request = http.MultipartRequest('POST', url)
-      ..fields.addAll(signed)
+      ..fields.addAll(fields)
       ..files.add(http.MultipartFile.fromBytes(
         'file',
         imageBytes,
@@ -147,6 +163,8 @@ class CloudinaryService {
   // إزالة أي صورة حتى لا تبقى صور قديمة يتيمة في الحساب. فشلها لا يمنع إكمال
   // العملية الأساسية (حفظ/حذف السجل) — يُتجاهل بصمت مع إرجاع false.
   static Future<bool> deleteImage(String? imageUrl) async {
+    // الحذف يحتاج توقيع خادم الصور؛ قبل نشره تبقى الصورة القديمة في الحساب
+    if (!Tenant.imageWorkerConfigured) return false;
     final publicId = extractPublicId(imageUrl);
     if (publicId == null) return false;
     final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();

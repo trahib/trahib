@@ -21,6 +21,17 @@ abstract class Tenant {
   static const String imageWorkerUrl =
       String.fromEnvironment('IMAGE_WORKER_URL', defaultValue: 'https://YOUR-IMAGE-WORKER.workers.dev');
 
+  // خادم الصور (cloudflare/worker.js) يوقّع الرفع ويحذف الصور القديمة. قبل نشره
+  // ترفع الإدارة الصور مباشرة إلى Cloudinary بإعداد رفع غير موقّع (upload preset)
+  static bool get imageWorkerConfigured =>
+      imageWorkerUrl.isNotEmpty && !imageWorkerUrl.contains('YOUR-');
+
+  // اسم حساب Cloudinary (Cloud name) واسم إعداد الرفع غير الموقّع فيه
+  static const String cloudinaryCloudName =
+      String.fromEnvironment('CLOUDINARY_CLOUD_NAME', defaultValue: '');
+  static const String cloudinaryUploadPreset =
+      String.fromEnvironment('CLOUDINARY_UPLOAD_PRESET', defaultValue: 'trahib_menu');
+
   // لغة تصميم موقع العميل: soft (المطعم) أو modern (حديث أنيق، راجع k_design.dart)
   static const String design = String.fromEnvironment('DESIGN', defaultValue: 'soft');
 

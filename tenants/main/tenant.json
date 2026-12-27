@@ -13,6 +13,8 @@
   "FIREBASE_STORAGE_BUCKET": "trahib-d7ba5.firebasestorage.app",
   "WORKER_URL": "https://YOUR-PAYMENTS-WORKER.workers.dev",
   "IMAGE_WORKER_URL": "https://YOUR-IMAGE-WORKER.workers.dev",
+  "CLOUDINARY_CLOUD_NAME": "",
+  "CLOUDINARY_UPLOAD_PRESET": "trahib_menu",
   "FEATURES": "",
   "SITE_URL": "",
   "STAFF_URL": "",
