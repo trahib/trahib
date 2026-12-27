@@ -62,6 +62,14 @@ function el(tag, attrs, children) {
   return e;
 }
 function pad4(n) { return String(n).padStart(4, '0'); }
+function orderTypeLabel(order) {
+  if (order.orderType === 'delivery') return 'توصيل';
+  if (order.orderType === 'car') return 'استلام من السيارة';
+  return 'استلام من الفرع';
+}
+function carLine(order) {
+  return [order.carModel, order.carColor, order.carPlate].filter(Boolean).join(' · ');
+}
 
 // ─── حالة الفتح/الإغلاق (مطابقة لمنطق RestaurantSettings.effectivelyOpen
 // في lib/core/models/settings_model.dart — نفس القواعد بالضبط بما فيها
@@ -551,6 +559,10 @@ function orderFromDoc(doc) {
     paymentMethod: m.paymentMethod || 'cash',
     paymentStatus: m.paymentStatus || 'pending',
     deliveryAddress: m.deliveryAddress || null,
+    branchName: m.branchName || null,
+    carModel: m.carModel || null,
+    carColor: m.carColor || null,
+    carPlate: m.carPlate || null,
     driverId: m.driverId || null,
     driverName: m.driverName || null,
     driverPhone: m.driverPhone || null,
@@ -1181,8 +1193,9 @@ function buildOrderCard(order, index) {
 
   // Header — لون الحالة يظهر فقط على حافة البطاقة + رقم الطلب، الباقي محايد
   var badges = [
-    el('span', { class: 'badge' }, [order.orderType === 'delivery' ? 'توصيل' : 'استلام من المطعم']),
+    el('span', { class: 'badge' }, [orderTypeLabel(order)]),
   ];
+  if (order.branchName) badges.push(el('span', { class: 'badge' }, [order.branchName]));
   if (order.status === 'confirmed' || order.status === 'preparing') {
     badges.push(el('span', { class: 'badge accent' }, [STATUS_LABEL[order.status]]));
   }
@@ -1275,6 +1288,9 @@ function buildOrderCard(order, index) {
     ]));
   });
   card.appendChild(itemsWrap);
+  if (order.orderType === 'car' && carLine(order)) {
+    card.appendChild(el('div', { class: 'order-notes' }, ['السيارة: ' + carLine(order)]));
+  }
   if (order.notes) {
     card.appendChild(el('div', { class: 'order-notes' }, [order.notes]));
   }
@@ -1364,7 +1380,7 @@ function buildOrderCard(order, index) {
     mainBtns.prepend(actionBtn('جاهز', 'primary', function (btnEl) { doUpdate('ready', btnEl); }));
   }
   var handoffBlocked = isOnlinePayment(order) && order.paymentStatus !== 'paid';
-  if (order.status === 'ready' && order.orderType === 'pickup' && !handoffBlocked) {
+  if (order.status === 'ready' && order.orderType !== 'delivery' && !handoffBlocked) {
     mainBtns.prepend(actionBtn('تم التسليم', 'primary', function (btnEl) { doUpdate('delivered', btnEl); }));
   }
   if (order.status === 'outForDelivery') {
@@ -1626,7 +1642,9 @@ function buildReceiptPlainText(order) {
   // من لم يسجّل اسماً يُحفظ جواله مكان الاسم، فلا يُكرَّر
   if (!isSamePhone(order.customerName, order.customerPhone)) lines.push('العميل: ' + order.customerName);
   lines.push('الجوال: ' + order.customerPhone);
-  lines.push('النوع: ' + (order.orderType === 'delivery' ? 'توصيل' : 'استلام من المطعم'));
+  lines.push('النوع: ' + orderTypeLabel(order));
+  if (order.branchName) lines.push('الفرع: ' + order.branchName);
+  if (order.orderType === 'car' && carLine(order)) lines.push('السيارة: ' + carLine(order));
   if (order.orderType === 'delivery' && order.deliveryAddress) lines.push('العنوان: ' + order.deliveryAddress);
   lines.push(sep);
   order.items.forEach(function (item, index) {

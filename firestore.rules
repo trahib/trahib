@@ -326,6 +326,8 @@ service cloud.firestore {
     // قوالب الخيارات أُلغيت: كل صنف يحفظ خياراته بنفسه. بقيت مقفلة تماماً
     match /option_templates/{id} { allow read, write: if false; }
     match /deliveryZones/{id}    { allow read: if true; allow write: if hasPerm('delivery'); }
+    // الفروع: يقرؤها أي زائر ليختار فرعه، ويديرها من له صلاحية الإعدادات
+    match /branches/{id}         { allow read: if true; allow write: if hasPerm('settings'); }
     match /promo_banners/{id}    { allow read: if true; allow write: if hasPerm('content'); }
     match /popup_ads/{id}        { allow read: if true; allow write: if hasPerm('content'); }
     match /splash_images/{id}    { allow read: if true; allow write: if hasPerm('content'); }

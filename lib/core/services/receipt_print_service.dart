@@ -35,7 +35,9 @@ class ReceiptPrintService {
     b.writeln(sep);
     b.writeln('العميل: ${order.customerName}');
     b.writeln('الجوال: ${order.customerPhone}');
-    b.writeln('النوع: ${order.orderType == OrderType.delivery ? 'توصيل' : 'استلام من المطعم'}');
+    b.writeln('النوع: ${order.orderType.label}');
+    if (order.branchName != null) b.writeln('الفرع: ${order.branchName}');
+    if (order.orderType == OrderType.car && order.carLabel.isNotEmpty) b.writeln('السيارة: ${order.carLabel}');
     if (order.orderType == OrderType.delivery && order.deliveryAddress != null) {
       b.writeln('العنوان: ${order.deliveryAddress}');
     }
@@ -115,7 +117,7 @@ class ReceiptPrintService {
   <div class="line"></div>
   <div>العميل: ${_esc(order.customerName)}</div>
   <div>الجوال: ${_esc(order.customerPhone)}</div>
-  <div>النوع: ${order.orderType == OrderType.delivery ? 'توصيل' : 'استلام من المطعم'}</div>
+  <div>النوع: ${order.orderType.label}${order.branchName != null ? ' · ${order.branchName}' : ''}</div>
   $addressLine
   <div class="line"></div>
   <table>$itemsRows</table>

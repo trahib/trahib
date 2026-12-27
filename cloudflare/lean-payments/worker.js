@@ -267,11 +267,18 @@ async function loadOrderContext(env, token, request, uid) {
     ...docFields(d.fields),
   }));
 
+  const branchesRes = await fsFetch(env, token, "/branches?pageSize=100");
+  if (!branchesRes.ok) throw new Error(`branches-read-failed: ${branchesRes.status}`);
+  const branches = ((await branchesRes.json()).documents ?? []).map((d) => ({
+    id: d.name.split("/").pop(),
+    ...docFields(d.fields),
+  }));
+
   // رقم تجربة في وضع الصيانة. uid موثَّق من المتصل، ورقمه موثَّق برمز التحقق
   const tester = settings.maintenanceMode === true &&
     (await batchGetDocs(env, token, "maintenance_testers", [uid])).has(uid);
 
-  return { settings, zones, itemsById, combosById, tester };
+  return { settings, zones, itemsById, combosById, branches, tester };
 }
 
 function newDocId() {

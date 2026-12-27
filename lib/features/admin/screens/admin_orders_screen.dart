@@ -562,7 +562,9 @@ class _AdminOrderCardState extends State<_AdminOrderCard> {
                         const SizedBox(height: 2),
                         Text.rich(
                           TextSpan(
-                            text: '${_timeLabel(order.createdAt)} · ${order.orderType.label} · ',
+                            text: '${_timeLabel(order.createdAt)} · ${order.orderType.label}'
+                                '${order.branchName != null ? ' · ${order.branchName}' : ''}'
+                                '${order.orderType == OrderType.car && order.carLabel.isNotEmpty ? ' · ${order.carLabel}' : ''} · ',
                             children: [
                               TextSpan(
                                 text: _payBadge(order.paymentMethod).$1,

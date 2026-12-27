@@ -14,6 +14,7 @@ import '../../auth/widgets/guest_checkout_sheet.dart';
 import '../providers/orders_provider.dart';
 import '../utils/order_to_cart.dart';
 import '../../../shared/widgets/brand.dart';
+import '../widgets/order_mode_widgets.dart';
 
 // سجل طلبات العميل بالكامل — مع إمكانية تكرار أي طلب سابق بضغطة واحدة
 class OrderHistoryScreen extends ConsumerWidget {
@@ -25,6 +26,7 @@ class OrderHistoryScreen extends ConsumerWidget {
     final user = ref.watch(authProvider);
 
     return BrandWidthFrame(child: Scaffold(
+      bottomNavigationBar: const CustomerBottomNav(current: CustomerTab.orders),
       appBar: AppBar(
         title: const Text('طلباتي'),
         leading: IconButton(

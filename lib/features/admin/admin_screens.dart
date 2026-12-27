@@ -11,6 +11,7 @@ export 'screens/admin_settings_screen.dart';
 export 'screens/admin_users_screen.dart';
 export 'screens/admin_advanced_screen.dart';
 export 'screens/admin_delivery_zones_screen.dart';
+export 'screens/admin_branches_screen.dart';
 export 'screens/admin_working_hours_screen.dart';
 export 'screens/admin_appearance_screen.dart';
 export 'screens/admin_offers_screen.dart';

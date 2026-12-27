@@ -463,3 +463,65 @@ test("مجموعة خيارات مكررة في بيانات قديمة تُحس
   assert.equal(r.items[0].selectedOptions.length, 1);
   assert.equal(r.total, 23);
 });
+
+// ─── الفروع والاستلام من السيارة ───────────────────────────────────────────
+const BRANCHES = [
+  { id: "north", name: "فرع الشمال", isActive: true },
+  { id: "old", name: "فرع مغلق", isActive: false },
+  { id: "busy", name: "فرع متوقف", isActive: true, acceptingOrders: false },
+];
+const oneBurger = { items: [{ itemId: "burger", quantity: 1 }] };
+const withBranches = (request, settings = OPEN_SETTINGS) =>
+  priceOrder({
+    request: { paymentMethod: "cash", orderType: "pickup", ...oneBurger, ...request },
+    settings,
+    zones: [],
+    itemsById,
+    combosById,
+    branches: BRANCHES,
+  });
+
+test("بلا فروع مسجّلة: الطلب بلا فرع كما كان", () => {
+  const r = price(oneBurger);
+  assert.equal(r.branchId, null);
+  assert.equal(r.branchName, null);
+  assert.equal(r.orderType, "pickup");
+});
+
+test("مع فروع: الفرع مطلوب ومحفوظ باسمه", () => {
+  rejectsWith(() => withBranches({}), "branch-required");
+  const r = withBranches({ branchId: "north" });
+  assert.equal(r.branchId, "north");
+  assert.equal(r.branchName, "فرع الشمال");
+});
+
+test("فرع غير موجود أو موقوف أو لا يستقبل الطلبات يُرفض", () => {
+  rejectsWith(() => withBranches({ branchId: "nope" }), "branch-unavailable");
+  rejectsWith(() => withBranches({ branchId: "old" }), "branch-unavailable");
+  rejectsWith(() => withBranches({ branchId: "busy" }), "branch-closed");
+});
+
+test("الاستلام من السيارة: بلا رسوم توصيل وبيانات السيارة محفوظة", () => {
+  const r = withBranches({ branchId: "north", orderType: "car", carModel: " كامري ", carColor: "أبيض", carPlate: "ا ب ج 123" });
+  assert.equal(r.orderType, "car");
+  assert.equal(r.deliveryFee, 0);
+  assert.equal(r.carModel, "كامري");
+  assert.equal(r.carColor, "أبيض");
+  assert.equal(r.carPlate, "ا ب ج 123");
+  assert.equal(r.deliveryAddress, null);
+});
+
+test("الاستلام من السيارة يطلب نوع السيارة واللوحة، ويُرفض إن كان موقوفاً", () => {
+  rejectsWith(() => withBranches({ branchId: "north", orderType: "car", carModel: "كامري" }), "car-required");
+  rejectsWith(
+    () => withBranches({ branchId: "north", orderType: "car", carModel: "كامري", carPlate: "123" }, { ...OPEN_SETTINGS, carPickupEnabled: false }),
+    "car-pickup-disabled",
+  );
+});
+
+test("الاستلام من الفرع لا يحفظ بيانات سيارة", () => {
+  const r = withBranches({ branchId: "north", carModel: "كامري", carPlate: "123" });
+  assert.equal(r.orderType, "pickup");
+  assert.equal(r.carModel, null);
+  assert.equal(r.carPlate, null);
+});

@@ -158,7 +158,7 @@ async function collect(ctx, on) {
       const lateMs = now.getTime() - end;
       const late = `متأخر ${Math.max(1, Math.round(lateMs / MINUTE))} د`;
       if (lateMs >= 0 && lateMs < LATE_WINDOW_MS) {
-        const type = o.orderType === "delivery" ? "توصيل" : "استلام من الفرع";
+        const type = o.orderType === "delivery" ? "توصيل" : o.orderType === "car" ? "استلام من السيارة" : "استلام من الفرع";
         found.push({
           key: `late_${o.id}_${end}`, kind: "late", ref: o.id,
           text: `طلب ${number(o)} تجاوز وقته ولم يجهز\n${late} · ${type} · ${money(o.total)}`,
@@ -643,7 +643,7 @@ async function oneOrder({ store }, n) {
   const paid = { pending: "لم يُدفع بعد", paid: "مدفوع", refunded: "مسترجع", failed: "فشل الدفع" }[o.paymentStatus] ?? "";
   return [
     `الطلب ${number(o)} · ${STATUSES[o.status] ?? o.status}`,
-    `${o.orderType === "delivery" ? "توصيل" : "استلام"} · ${money(o.total)} · ${METHODS[o.paymentMethod] ?? ""} · ${paid}`,
+    `${o.orderType === "delivery" ? "توصيل" : o.orderType === "car" ? "استلام سيارة" : "استلام"}${o.branchName ? ` · ${o.branchName}` : ""} · ${money(o.total)} · ${METHODS[o.paymentMethod] ?? ""} · ${paid}`,
     ...(o.items ?? []).slice(0, 25).map((i) => `• ${i.displayQuantity ?? i.quantity} × ${i.name}`),
     o.refundedAmount > 0 && `استُرجع ${money(o.refundedAmount)}`,
     o.manualRefundedAmount > 0 && `حُوّل للعميل ${money(o.manualRefundedAmount)}`,

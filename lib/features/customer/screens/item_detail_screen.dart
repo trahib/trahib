@@ -7,6 +7,8 @@ import '../../../core/models/menu_item_model.dart';
 import '../../../core/services/cloudinary_service.dart';
 import '../../../shared/widgets/menu_item_image.dart';
 import '../providers/menu_provider.dart';
+import '../../../shared/widgets/brand.dart';
+import '../widgets/favorite_button.dart';
 import '../widgets/menu_item_card.dart';
 
 // صفحة صنف كاملة — تُفتح من بطاقات العرض المضغوطة (شبكي/أفقي) التي لا تتّسع
@@ -38,7 +40,7 @@ class ItemDetailScreen extends ConsumerWidget {
     // الوجبات المرتبطة بالصنف تظهر داخل ItemOptionsView وتُضاف معه كخيار
     final header = _ItemHeader(item: item);
 
-    return Scaffold(
+    return BrandWidthFrame(child: Scaffold(
       body: available
           ? ItemOptionsView(item: item, asPage: true, header: header)
           : Column(
@@ -52,7 +54,7 @@ class ItemDetailScreen extends ConsumerWidget {
                 ),
               ],
             ),
-    );
+    ));
   }
 }
 
@@ -71,15 +73,14 @@ class _ItemHeader extends StatelessWidget {
       children: [
         Stack(
           children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 320),
-              child: SizedBox(
-                width: double.infinity,
-                child: MenuItemImage(
-                  item: item,
-                  available: available,
-                  optimizeWidth: 1000,
-                ),
+            // صورة الصنف كبيرة بعرض الصفحة كما في صفحات المتاجر، وبنسبة ثابتة حتى بلا صورة
+            SizedBox(
+              width: double.infinity,
+              height: (MediaQuery.sizeOf(context).width * 0.75).clamp(220.0, 380.0),
+              child: MenuItemImage(
+                item: item,
+                available: available,
+                optimizeWidth: 1000,
               ),
             ),
             Positioned(
@@ -90,6 +91,12 @@ class _ItemHeader extends StatelessWidget {
                 onTap: () => context.pop(),
               ),
             ),
+            if (available)
+              Positioned(
+                top: 14,
+                left: 14,
+                child: FavoriteButton(itemId: item.id, size: 22, onImage: true),
+              ),
             if (!available)
               Positioned(
                 top: 14,
