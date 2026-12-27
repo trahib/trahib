@@ -14,7 +14,7 @@
   "WORKER_URL": "https://YOUR-PAYMENTS-WORKER.workers.dev",
   "IMAGE_WORKER_URL": "https://YOUR-IMAGE-WORKER.workers.dev",
   "FEATURES": "",
-  "SITE_URL": "https://YOUR-CUSTOMER-SITE",
-  "STAFF_URL": "https://YOUR-STAFF-SITE",
-  "KITCHEN_URL": "https://YOUR-KITCHEN-SITE"
+  "SITE_URL": "",
+  "STAFF_URL": "",
+  "KITCHEN_URL": ""
 }
