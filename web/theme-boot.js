@@ -2,7 +2,8 @@
 // كل الصفحات على نفس النطاق فتتشارك ألوان المطعم المحفوظة محلياً. بلا ألوان محفوظة
 // (أول زيارة) تُطبَّق ألوان هوية مطاعم تراحيب، ثم تُجلب من settings/theme.
 (function () {
-  var KEY = 'mlz_theme';
+  var KEY = 'mlz_theme_v2';
+  try { localStorage.removeItem('mlz_theme'); } catch (e) {}
   // رموز الهوية (Design Tokens) — نفس BrandPalette في lib/core/theme/brand_palette.dart
   var BRAND = { primaryColor: 0xFF801426, secondaryColor: 0xFF600D1B, accentColor: 0xFFB3A082, backgroundColor: 0xFFF8F5EF, cardColor: 0xFFFFFFFF, textColor: 0xFF292321 };
 

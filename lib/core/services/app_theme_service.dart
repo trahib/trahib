@@ -9,7 +9,10 @@ class AppThemeService {
   static const String _docPath = 'settings/theme';
   // المظهر "الافتراضي" الذي يحدّده الأدمن بنفسه (منفصل عن المظهر الحالي المطبَّق)
   static const String _defaultDocPath = 'settings/themeDefault';
-  static const String _cacheKey = 'app_theme_cache';
+  // v2: ألوان هوية مطاعم تراحيب. النسخة السابقة قد تحمل الألوان الافتراضية القديمة
+  // (البنفسجي) لمن زار الموقع قبل اعتماد الهوية، فلا تُقرأ بعد الآن
+  static const String _cacheKey = 'app_theme_cache_v2';
+  static const String _legacyCacheKey = 'app_theme_cache';
 
   static Stream<AppThemeSettings> streamTheme() {
     return _db.doc(_docPath).snapshots().map((snap) {
@@ -28,13 +31,17 @@ class AppThemeService {
   static Future<AppThemeSettings> loadInitialTheme() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (prefs.containsKey(_legacyCacheKey)) await prefs.remove(_legacyCacheKey);
       final cached = prefs.getString(_cacheKey);
       if (cached != null) {
         return AppThemeSettings.fromMap(Map<String, dynamic>.from(jsonDecode(cached) as Map));
       }
     } catch (_) {}
     try {
-      final theme = await getTheme().timeout(const Duration(seconds: 4));
+      final snap = await _db.doc(_docPath).get().timeout(const Duration(seconds: 4));
+      if (!snap.exists || snap.data() == null) return const AppThemeSettings();
+      // يُحفظ مظهر الأدمن فقط، لا الافتراضي، فيتبع الزائر أي تغيير لاحق في ألوان الكود
+      final theme = AppThemeSettings.fromMap(snap.data()!);
       _saveCache(theme);
       return theme;
     } catch (_) {
