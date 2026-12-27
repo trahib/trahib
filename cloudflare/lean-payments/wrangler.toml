@@ -5,7 +5,7 @@ compatibility_date = "2024-09-01"
 # أنشئ مساحة KV من لوحة Cloudflare وضع معرّفها هنا
 [[kv_namespaces]]
 binding = "OTP_RATE"
-id = "YOUR_KV_NAMESPACE_ID"
+id = "5d1b6277bb0e41b8a4a9759d666d3e1a"
 
 # الفحص الدوري للدفعات وتنبيهات البوت. لا يفعل شيئاً قبل تفعيل الدفع أو وضع رمز البوت
 [triggers]
@@ -17,7 +17,7 @@ FIREBASE_PROJECT_ID = "trahib-d7ba5"
 # والإيقاف الكامل بحذف هذا السطر
 ONLINE_PAYMENTS = "live"
 # زر «فتح الاسترجاع» في تنبيهات تيليجرام
-ADMIN_URL = "https://YOUR-STAFF-SITE"
+ADMIN_URL = "https://trahib.vercel.app"
 
 # الأسرار FIREBASE_SERVICE_ACCOUNT_JSON و AUTHENTICA_KEY تُضبط من GitHub Actions
 # (راجع .github/workflows/deploy-cloudflare-lean-worker.yml)، ولا تُكتب هنا.
