@@ -17,10 +17,7 @@ import '../../../core/models/order_model.dart';
 import '../../../core/models/popup_ad_model.dart';
 import '../../../core/models/promo_banner_model.dart';
 import '../../../core/models/app_theme_settings.dart';
-import '../../../core/providers/auth_provider.dart';
-import '../../../core/providers/cart_provider.dart';
 import '../../../core/providers/delivery_location_cache_provider.dart';
-import '../../../core/providers/order_type_provider.dart';
 import '../../../core/providers/popup_ad_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/providers/maintenance_provider.dart';
@@ -35,6 +32,8 @@ import '../widgets/popup_ad_dialog.dart';
 import 'combo_detail_sheet.dart';
 import '../../../core/theme/k_design.dart';
 import '../../../shared/widgets/brand.dart';
+import '../../../core/providers/branch_provider.dart';
+import '../widgets/order_mode_widgets.dart';
 
 class CustomerHomeScreen extends ConsumerStatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -172,9 +171,22 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     _scrollController.addListener(_onScroll);
     // تحقق من توفر زر التثبيت بعد تحميل الصفحة
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _openPendingCategory();
       _checkInstallPrompt();
       Future.delayed(const Duration(seconds: 4), _checkInstallPrompt);
     });
+  }
+
+  // قسم طُلب فتحه من صفحة أخرى (بانر في العروض): ينتظر رسم الأقسام ثم ينتقل إليه
+  void _openPendingCategory([int tries = 0]) {
+    final id = ref.read(pendingMenuCategoryProvider);
+    if (id == null || !mounted) return;
+    if (_sectionKeys[id]?.currentContext == null && tries < 20) {
+      Future.delayed(const Duration(milliseconds: 250), () => _openPendingCategory(tries + 1));
+      return;
+    }
+    ref.read(pendingMenuCategoryProvider.notifier).state = null;
+    _selectCategory(id);
   }
 
   void _checkInstallPrompt() {
@@ -377,13 +389,11 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = ref.watch(authProvider);
     final settingsAsync = ref.watch(settingsStreamProvider);
     final settings = ref.watch(settingsProvider);
     final isOpen = settings.openFor(tester: ref.watch(isMaintenanceTesterProvider));
     final logoUrl = settingsAsync.valueOrNull?.logoUrl;
     final coverUrl = settingsAsync.valueOrNull?.coverUrl;
-    final cartCount = ref.watch(cartItemCountProvider);
     final activeOrder = ref.watch(activeOrderProvider);
 
     final popupAd = ref.watch(activePopupAdProvider).valueOrNull;
@@ -442,29 +452,32 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             : const RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(22)),
               ),
+        toolbarHeight: 68,
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(54),
-          child: _OrderTypeSelector(
-            deliveryEnabled: settings.deliveryEnabled,
-            selected: ref.watch(orderTypeProvider),
-            onChanged: (t) {
-              ref.read(orderTypeProvider.notifier).state = t;
-              if (t == OrderType.delivery) _maybeRequestDeliveryLocation();
-            },
+          preferredSize: const Size.fromHeight(58),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: OrderTypeSegmented(
+              onChanged: (t) {
+                if (t == OrderType.delivery) {
+                  _maybeRequestDeliveryLocation();
+                } else if (ref.read(needsBranchChoiceProvider)) {
+                  context.push('/branches');
+                }
+              },
+            ),
           ),
         ),
-        titleSpacing: 12,
+        titleSpacing: 16,
         title: Row(
           children: [
-            const BrandMark(size: 40),
-            const SizedBox(width: 8),
             Flexible(
               child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const BrandWordmark(height: 19),
-                const SizedBox(height: 4),
+                OrderLocationHeader(onDeliveryTap: _maybeRequestDeliveryLocation),
+                const SizedBox(height: 2),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -504,20 +517,17 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             ),
           ],
         ),
-        // زر السلة أُزيل من هنا — السلة أصبحت زراً عائماً واحداً في التنقل السفلي فقط
+        // البحث والشعار على الطرف الآخر، والسلة والملف في الشريط السفلي
         actions: [
-          if (user != null)
-            Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: IconButton(
-                onPressed: () => context.push('/profile'),
-                icon: CircleAvatar(
-                  radius: 16,
-                  backgroundColor: AppColors.purpleDark,
-                  child: const Icon(Icons.person_rounded, color: Colors.white, size: 18),
-                ),
-              ),
-            ),
+          IconButton(
+            tooltip: 'بحث',
+            onPressed: _focusSearch,
+            icon: Icon(Icons.search_rounded, color: AppColors.burgundy),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 14, right: 2),
+            child: BrandLogo(height: 54, networkUrl: logoUrl),
+          ),
         ],
       ),
       body: CustomScrollView(
@@ -672,18 +682,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
       ),
 
       extendBody: true,
-      bottomNavigationBar: _FloatingDockNav(
-        cartCount: cartCount,
-        hasActiveOrder: activeOrder != null,
+      bottomNavigationBar: CustomerBottomNav(
+        current: CustomerTab.menu,
         onMenuTap: () => _selectCategory(null),
-        onSearchTap: _focusSearch,
-        // إن كان هناك طلب نشط، الزر بارز خصيصاً لهذا الطلب — الانتقال لتتبعه
-        // مباشرة أدق من فتح سجل الطلبات الكامل والبحث عنه يدوياً
-        onOrdersTap: () => activeOrder != null
-            ? context.push('/track/${activeOrder.id}')
-            : context.push('/orders'),
-        onProfileTap: () => context.push('/profile'),
-        onCartTap: () => context.push('/cart'),
       ),
     ));
   }
@@ -816,555 +817,6 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
 // كبسولة داكنة متدرّجة تطفو فوق المحتوى بهوامش من الجانبين (لا حواف مستقيمة
 // تلامس أطراف الشاشة)، وزر السلة الأبيض يبرز فوقها كنتوء منفصل بدل أن يكون
 // أيقونة عادية ضمن الصف — تباين واضح مع أي خلفية بيضاء/بيج خلفها.
-
-class _FloatingDockNav extends StatelessWidget {
-  final int cartCount;
-  final bool hasActiveOrder;
-  final VoidCallback onMenuTap;
-  final VoidCallback onSearchTap;
-  final VoidCallback? onOrdersTap;
-  final VoidCallback onProfileTap;
-  final VoidCallback onCartTap;
-
-  static const double _pillHeight = 62;
-  static const double _pillBottomMargin = 10;
-  static const double _cartSize = 62;
-  static const double _cartOverlap = 26;
-  static const double _boxHeight = _pillBottomMargin + _pillHeight - _cartOverlap + _cartSize;
-
-  const _FloatingDockNav({
-    required this.cartCount,
-    required this.hasActiveOrder,
-    required this.onMenuTap,
-    required this.onSearchTap,
-    required this.onOrdersTap,
-    required this.onProfileTap,
-    required this.onCartTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (KDesign.of(context).modern) {
-      return _ModernDockNav(
-        cartCount: cartCount,
-        hasActiveOrder: hasActiveOrder,
-        onMenuTap: onMenuTap,
-        onSearchTap: onSearchTap,
-        onOrdersTap: onOrdersTap,
-        onProfileTap: onProfileTap,
-        onCartTap: onCartTap,
-      );
-    }
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: 4),
-      child: SizedBox(
-        height: _boxHeight,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 20,
-              right: 20,
-              bottom: _pillBottomMargin,
-              height: _pillHeight,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [AppColors.purpleDark, AppColors.manjawiDark],
-                    begin: Alignment.centerRight,
-                    end: Alignment.centerLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(_pillHeight / 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.purpleDark.withValues(alpha: 0.4),
-                      blurRadius: 22,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _NavIcon(icon: Icons.restaurant_menu_rounded, label: 'القائمة', active: true, onTap: onMenuTap),
-                    _NavIcon(icon: Icons.search_rounded, label: 'بحث', active: false, onTap: onSearchTap),
-                    const SizedBox(width: _cartSize - 6), // مساحة نتوء زر السلة
-                    _NavIcon(
-                      icon: Icons.receipt_long_rounded,
-                      label: 'طلبي',
-                      active: hasActiveOrder,
-                      onTap: onOrdersTap,
-                    ),
-                    _NavIcon(icon: Icons.person_rounded, label: 'حسابي', active: false, onTap: onProfileTap),
-                  ],
-                ),
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: _pillBottomMargin + _pillHeight - _cartOverlap,
-              child: Center(child: _CartFab(count: cartCount, onTap: onCartTap)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── شريط سفلي حديث: أبيض بخط فاصل رفيع، والسلة دائرة داكنة بعدد برتقالي ─────
-class _ModernDockNav extends StatelessWidget {
-  final int cartCount;
-  final bool hasActiveOrder;
-  final VoidCallback onMenuTap;
-  final VoidCallback onSearchTap;
-  final VoidCallback? onOrdersTap;
-  final VoidCallback onProfileTap;
-  final VoidCallback onCartTap;
-
-  const _ModernDockNav({
-    required this.cartCount,
-    required this.hasActiveOrder,
-    required this.onMenuTap,
-    required this.onSearchTap,
-    required this.onOrdersTap,
-    required this.onProfileTap,
-    required this.onCartTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final d = KDesign.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        border: Border(top: d.side),
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            children: [
-              _ModernNavItem(icon: Icons.restaurant_menu_outlined, label: 'القائمة', active: true, onTap: onMenuTap),
-              _ModernNavItem(icon: Icons.search, label: 'بحث', onTap: onSearchTap),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: _ModernCartButton(count: cartCount, onTap: onCartTap),
-              ),
-              _ModernNavItem(
-                icon: Icons.receipt_long_outlined,
-                label: 'طلبي',
-                active: hasActiveOrder,
-                onTap: onOrdersTap,
-              ),
-              _ModernNavItem(icon: Icons.person_outline, label: 'حسابي', onTap: onProfileTap),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ModernNavItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  const _ModernNavItem({required this.icon, required this.label, this.active = false, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final d = KDesign.of(context);
-    final color = active ? d.ink : AppColors.textHint;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: color, size: 22),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 10.5,
-                fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Container(
-              width: 4,
-              height: 4,
-              decoration: BoxDecoration(
-                color: active ? d.accent : Colors.transparent,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ModernCartButton extends StatelessWidget {
-  final int count;
-  final VoidCallback onTap;
-  const _ModernCartButton({required this.count, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final d = KDesign.of(context);
-    return GestureDetector(
-      onTap: onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: AppColors.purple,
-              shape: BoxShape.circle,
-              boxShadow: d.shadow(),
-            ),
-            child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 22),
-          ),
-          if (count > 0)
-            Positioned(
-              top: -2,
-              right: -2,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: d.accent,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.cardBackground, width: 2),
-                ),
-                child: Text(
-                  '$count',
-                  style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w800),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-// زر السلة العائم — دائرة بيضاء بارزة فوق الكبسولة الداكنة لضمان تباين قوي
-class _CartFab extends StatelessWidget {
-  final int count;
-  final VoidCallback onTap;
-  const _CartFab({required this.count, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: _FloatingDockNav._cartSize,
-        height: _FloatingDockNav._cartSize,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          border: Border.all(color: AppColors.purple.withValues(alpha: 0.25), width: 2),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.18),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Icon(Icons.shopping_cart_rounded, color: AppColors.purple, size: 26),
-            if (count > 0)
-              Positioned(
-                top: -4,
-                right: -4,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
-                  child: Container(
-                    key: ValueKey(count),
-                    padding: const EdgeInsets.all(3),
-                    constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppColors.red,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
-                    ),
-                    child: Text('$count',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ).animate().scale(duration: 450.ms, curve: Curves.elasticOut);
-  }
-}
-
-class _NavIcon extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback? onTap;
-
-  const _NavIcon({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? Colors.white : Colors.white.withValues(alpha: 0.65);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: color, size: 21),
-            const SizedBox(height: 3),
-            Text(label,
-                style: TextStyle(
-                    color: color, fontSize: 10, fontWeight: active ? FontWeight.bold : FontWeight.normal)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── محدد طريقة الاستلام (توصيل/استلام) ─────────────────────────────────────────
-
-class _OrderTypeSelector extends StatelessWidget {
-  final bool deliveryEnabled;
-  final OrderType selected;
-  final ValueChanged<OrderType> onChanged;
-
-  const _OrderTypeSelector({
-    required this.deliveryEnabled,
-    required this.selected,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final d = KDesign.of(context);
-    if (d.modern) return _modernSelector(d);
-    if (!deliveryEnabled) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [AppColors.purpleDark, AppColors.purple, AppColors.purpleLight],
-              begin: Alignment.centerRight,
-              end: Alignment.centerLeft,
-            ),
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.purple.withValues(alpha: 0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.storefront, size: 16, color: Colors.white),
-              const SizedBox(width: 6),
-              const Text('استلام من المطعم',
-                  style: TextStyle(
-                      color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3)),
-            ],
-          ),
-        ),
-      );
-    }
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: _OrderTypePill(
-                icon: Icons.storefront,
-                label: 'استلام',
-                active: selected == OrderType.pickup,
-                onTap: () => onChanged(OrderType.pickup),
-              ),
-            ),
-            Expanded(
-              child: _OrderTypePill(
-                icon: Icons.delivery_dining,
-                label: 'توصيل',
-                active: selected == OrderType.delivery,
-                onTap: () => onChanged(OrderType.delivery),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // مربعان منفصلان بإطار، والمختار برتقالي مسطح بظل صلب
-  // مسار رمادي فاتح، والمختار مقطع أبيض مرتفع قليلاً
-  Widget _modernSelector(KDesign d) {
-    if (!deliveryEnabled) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.storefront_outlined, size: 16, color: AppColors.textSecondary),
-            const SizedBox(width: 6),
-            Text(
-              'استلام من المطعم',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-      );
-    }
-
-    Widget segment(IconData icon, String label, bool active, VoidCallback onTap) => Expanded(
-          child: GestureDetector(
-            onTap: onTap,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOut,
-              padding: const EdgeInsets.symmetric(vertical: 9),
-              decoration: BoxDecoration(
-                color: active ? AppColors.cardBackground : Colors.transparent,
-                borderRadius: BorderRadius.circular(11),
-                boxShadow: active
-                    ? [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, 2))]
-                    : null,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 17, color: active ? d.ink : AppColors.textSecondary),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: active ? d.ink : AppColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: d.fill, borderRadius: BorderRadius.circular(14)),
-        child: Row(
-          children: [
-            segment(Icons.storefront_outlined, 'استلام', selected == OrderType.pickup,
-                () => onChanged(OrderType.pickup)),
-            segment(Icons.delivery_dining_outlined, 'توصيل', selected == OrderType.delivery,
-                () => onChanged(OrderType.delivery)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _OrderTypePill extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  const _OrderTypePill({
-    required this.icon,
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 9),
-        decoration: BoxDecoration(
-          gradient: active ? AppColors.primaryGradient : null,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: active
-              ? [
-                  BoxShadow(
-                    color: AppColors.purple.withValues(alpha: 0.3),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 16, color: active ? Colors.white : AppColors.textSecondary),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                color: active ? Colors.white : AppColors.textSecondary,
-                fontSize: 13,
-                fontWeight: active ? FontWeight.bold : FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 // ── Sticky search + category bar ──────────────────────────────────────────────
 

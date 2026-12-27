@@ -9,6 +9,8 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/gradient_container.dart';
 import '../../auth/widgets/guest_checkout_sheet.dart';
 import '../../../shared/widgets/brand.dart';
+import '../../../core/providers/branch_provider.dart';
+import '../widgets/order_mode_widgets.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -58,14 +60,36 @@ class ProfileScreen extends ConsumerWidget {
             onLogin: () => _login(context, ref),
           ),
           const SizedBox(height: 24),
+          const _GroupTitle('حسابي'),
           _MenuGroup(children: [
             _MenuRow(
-              label: 'الدعم الفني',
+              label: 'طلباتي',
+              icon: Icons.receipt_long_outlined,
+              onTap: () => context.push('/orders'),
+            ),
+            _MenuRow(
+              label: 'المفضلة',
+              icon: Icons.favorite_border_rounded,
+              onTap: () => context.push('/favorites'),
+            ),
+            _MenuRow(
+              label: 'الفرع المختار',
+              icon: Icons.storefront_outlined,
+              trailing: ref.watch(selectedBranchProvider)?.name,
+              onTap: () => context.push('/branches'),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          const _GroupTitle('المساعدة'),
+          _MenuGroup(children: [
+            _MenuRow(
+              label: 'تواصل معنا',
               icon: Icons.support_agent_outlined,
               onTap: () => context.push('/support'),
             ),
           ]),
           const SizedBox(height: 16),
+          const _GroupTitle('عن التطبيق'),
           _MenuGroup(children: [
             _MenuRow(
               label: 'سياسة الخصوصية',
@@ -89,10 +113,24 @@ class ProfileScreen extends ConsumerWidget {
               ),
             ]),
           ],
+          const BrandDivider(padding: EdgeInsets.fromLTRB(60, 28, 60, 0)),
         ],
       ),
+      bottomNavigationBar: const CustomerBottomNav(current: CustomerTab.profile),
     ));
   }
+}
+
+class _GroupTitle extends StatelessWidget {
+  final String text;
+  const _GroupTitle(this.text);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+        child: Text(text,
+            style: TextStyle(color: AppColors.burgundy, fontSize: 13.5, fontWeight: FontWeight.w800)),
+      );
 }
 
 class _AccountCard extends StatelessWidget {
@@ -159,6 +197,7 @@ class _MenuGroup extends StatelessWidget {
           : BoxDecoration(
         color: AppColors.cardBackground,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.22)),
       ),
       child: Column(
         children: [
@@ -183,8 +222,9 @@ class _MenuRow extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final Color? color;
+  final String? trailing;
 
-  const _MenuRow({required this.label, required this.icon, required this.onTap, this.color});
+  const _MenuRow({required this.label, required this.icon, required this.onTap, this.color, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -194,11 +234,26 @@ class _MenuRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         child: Row(
           children: [
-            Icon(icon, color: color ?? AppColors.textSecondary, size: 21),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(label, style: TextStyle(color: color ?? AppColors.textPrimary, fontSize: 14.5)),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: color == null ? AppColors.goldSoft : color!.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color ?? AppColors.burgundy, size: 19),
             ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(label,
+                  style: TextStyle(
+                      color: color ?? AppColors.textPrimary, fontSize: 14.5, fontWeight: FontWeight.w600)),
+            ),
+            if (trailing != null)
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text(trailing!, style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+              ),
             if (color == null) Icon(Icons.chevron_left, color: AppColors.textHint, size: 20),
           ],
         ),

@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/models/order_model.dart';
-import '../../../core/providers/order_type_provider.dart';
+import '../../../core/providers/branch_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/k_design.dart';
 import '../../../shared/widgets/brand.dart';
 import '../../../shared/widgets/install_app_button.dart';
+import '../widgets/order_mode_widgets.dart';
 
 class OrderTypeScreen extends ConsumerWidget {
   const OrderTypeScreen({super.key});
@@ -19,11 +19,11 @@ class OrderTypeScreen extends ConsumerWidget {
     // قبل وصول إعدادات المطعم لا يُعرض التوصيل بالقيمة الافتراضية، فلا يظهر متاحاً ثم «قريباً»
     final loaded = ref.watch(settingsStreamProvider).hasValue;
     final deliveryEnabled = loaded && settings.deliveryEnabled;
+    final carEnabled = loaded && settings.carPickupEnabled;
+    // تحميل الفروع مبكراً ليُعرف إن كان العميل يحتاج اختيار فرع
+    ref.watch(branchesProvider);
 
-    void select(OrderType type) {
-      ref.read(orderTypeProvider.notifier).state = type;
-      context.go('/home');
-    }
+    void select(OrderType type) => chooseOrderType(context, ref, type);
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -58,17 +58,29 @@ class OrderTypeScreen extends ConsumerWidget {
                     'كيف تريد استلام طلبك؟',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
                   ),
-                  const SizedBox(height: 36),
+                  const SizedBox(height: 32),
 
                   // استلام من الفرع — دائماً نشط
                   _TypeCard(
                     title: 'استلام من الفرع',
-                    subtitle: 'استلم طلبك من المطعم مباشرة',
+                    subtitle: 'اطلب واستلم طلبك من الفرع مباشرة',
                     icon: Icons.storefront_outlined,
                     enabled: true,
                     onTap: () => select(OrderType.pickup),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+
+                  // استلام من السيارة — يُخفى إن أوقفه المدير
+                  if (carEnabled) ...[
+                    _TypeCard(
+                      title: 'استلام من السيارة',
+                      subtitle: 'انتظر في سيارتك ونوصله لك عند الفرع',
+                      icon: Icons.directions_car_filled_outlined,
+                      enabled: true,
+                      onTap: () => select(OrderType.car),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
 
                   // توصيل — يعتمد على إعدادات الأدمن
                   AnimatedOpacity(

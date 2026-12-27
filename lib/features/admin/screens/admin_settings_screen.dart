@@ -21,6 +21,7 @@ class AdminSettingsScreen extends StatelessWidget {
 
   static final List<AdminNavItem> _items = [
     (icon: Icons.storefront_outlined, label: 'معلومات المطعم', route: '/admin/settings/restaurant', perm: Perm.settings),
+    (icon: Icons.store_mall_directory_outlined, label: 'الفروع وطرق الاستلام', route: '/admin/branches', perm: Perm.settings),
     (icon: Icons.payments_outlined, label: 'طرق الدفع', route: '/admin/settings/orders', perm: Perm.settings),
     if (Tenant.onlinePaymentsAvailable)
       (icon: Icons.send_outlined, label: 'تنبيهات تيليجرام', route: '/admin/telegram', perm: Perm.settings),

@@ -49,6 +49,8 @@ class RestaurantSettings {
   final String? welcomeMessage;
   final bool allowOrders;
   final bool deliveryEnabled;
+  // استلام من السيارة عند الفرع
+  final bool carPickupEnabled;
   final double? restaurantLat;
   final double? restaurantLng;
   final bool useDeliveryZones;
@@ -103,6 +105,7 @@ class RestaurantSettings {
     this.welcomeMessage,
     this.allowOrders = true,
     this.deliveryEnabled = true,
+    this.carPickupEnabled = true,
     this.restaurantLat,
     this.restaurantLng,
     this.useDeliveryZones = false,
@@ -420,6 +423,7 @@ class RestaurantSettings {
       welcomeMessage: map['welcomeMessage'],
       allowOrders: map['allowOrders'] ?? true,
       deliveryEnabled: map['deliveryEnabled'] ?? true,
+      carPickupEnabled: map['carPickupEnabled'] != false,
       restaurantLat: (map['restaurantLat'] as num?)?.toDouble(),
       restaurantLng: (map['restaurantLng'] as num?)?.toDouble(),
       useDeliveryZones: map['useDeliveryZones'] ?? false,
@@ -457,6 +461,7 @@ class RestaurantSettings {
       'welcomeMessage': welcomeMessage,
       'allowOrders': allowOrders,
       'deliveryEnabled': deliveryEnabled,
+      'carPickupEnabled': carPickupEnabled,
       'restaurantLat': restaurantLat,
       'restaurantLng': restaurantLng,
       'useDeliveryZones': useDeliveryZones,
@@ -499,6 +504,7 @@ class RestaurantSettings {
     String? welcomeMessage,
     bool? allowOrders,
     bool? deliveryEnabled,
+    bool? carPickupEnabled,
     double? restaurantLat,
     double? restaurantLng,
     bool? useDeliveryZones,
@@ -536,6 +542,7 @@ class RestaurantSettings {
       welcomeMessage: _keepOrClear(welcomeMessage, this.welcomeMessage),
       allowOrders: allowOrders ?? this.allowOrders,
       deliveryEnabled: deliveryEnabled ?? this.deliveryEnabled,
+      carPickupEnabled: carPickupEnabled ?? this.carPickupEnabled,
       restaurantLat: restaurantLat ?? this.restaurantLat,
       restaurantLng: restaurantLng ?? this.restaurantLng,
       useDeliveryZones: useDeliveryZones ?? this.useDeliveryZones,

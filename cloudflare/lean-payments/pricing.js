@@ -20,6 +20,7 @@ const MAX_ORDER_NOTES = 500;
 const MAX_ADDRESS = 300;
 const MAX_NAME = 60;
 const MAX_PHONE = 20;
+const MAX_CAR = 40;
 // فرق التقريب المسموح بين ما عرضه التطبيق وما حسبه الخادم
 const TOTAL_TOLERANCE = 0.05;
 const EARTH_RADIUS_M = 6378137; // نفس قيمة Geolocator.distanceBetween في التطبيق
@@ -468,7 +469,39 @@ function checkPayment(method, settings, isDelivery, allowOnline = false) {
 
 // يتحقق من كل شروط الطلب ويحسبه بالكامل. يعيد الحقول المالية وحقول التوصيل
 // الجاهزة للحفظ، أو يرمي OrderRejected برسالة تُعرض للعميل كما هي.
-export function priceOrder({ request, settings, zones, itemsById, combosById, nowMs = Date.now(), allowOnline = false, tester = false }) {
+// الفرع الذي اختاره العميل. بلا فروع مسجّلة يعمل المطعم كفرع واحد (null)
+export function resolveBranch(branches, branchId) {
+  if (!Array.isArray(branches) || branches.length === 0) return null;
+  if (typeof branchId !== "string" || !branchId) {
+    throw new OrderRejected("branch-required", "اختر الفرع أولاً");
+  }
+  const branch = branches.find((b) => b.id === branchId);
+  if (!branch || branch.isActive === false) {
+    throw new OrderRejected("branch-unavailable", "هذا الفرع غير متاح حالياً، اختر فرعاً آخر");
+  }
+  if (branch.acceptingOrders === false) {
+    throw new OrderRejected("branch-closed", "هذا الفرع لا يستقبل الطلبات حالياً، اختر فرعاً آخر");
+  }
+  return { id: branch.id, name: cleanText(branch.name, MAX_NAME) ?? branch.id };
+}
+
+// استلام السيارة: العميل ينتظر عند الفرع، والموظف يعرف سيارته من نوعها ولونها ولوحتها
+function resolveCar(request, settings) {
+  if (settings.carPickupEnabled === false) {
+    throw new OrderRejected("car-pickup-disabled", "الاستلام من السيارة غير متاح حالياً");
+  }
+  const car = {
+    carModel: cleanText(request.carModel, MAX_CAR),
+    carColor: cleanText(request.carColor, MAX_CAR),
+    carPlate: cleanText(request.carPlate, MAX_CAR),
+  };
+  if (!car.carModel || !car.carPlate) {
+    throw new OrderRejected("car-required", "اكتب نوع السيارة ورقم اللوحة");
+  }
+  return car;
+}
+
+export function priceOrder({ request, settings, zones, itemsById, combosById, branches = [], nowMs = Date.now(), allowOnline = false, tester = false }) {
   // وضع «صيانة وتحديث»: العملاء لا يطلبون، وأرقام التجربة تطلب ولو كان المطعم مغلقاً
   if (settings.maintenanceMode === true) {
     if (!tester) throw new OrderRejected("maintenance", "الموقع تحت الصيانة والتحديث", 503);
@@ -481,9 +514,12 @@ export function priceOrder({ request, settings, zones, itemsById, combosById, no
     throw new OrderRejected("restaurant-closed", "المطعم مغلق حالياً، لا يمكن إرسال الطلب");
   }
 
+  const branch = resolveBranch(branches, request.branchId);
   const { lines, subtotal } = buildOrderLines(request, itemsById, combosById);
 
   const isDelivery = settings.deliveryEnabled !== false && request.orderType === "delivery";
+  const isCar = !isDelivery && request.orderType === "car";
+  const car = isCar ? resolveCar(request, settings) : { carModel: null, carColor: null, carPlate: null };
   let delivery = { fee: 0, zoneId: null, zoneName: null };
   let lat = null;
   let lng = null;
@@ -526,7 +562,10 @@ export function priceOrder({ request, settings, zones, itemsById, combosById, no
     subtotal,
     deliveryFee: delivery.fee,
     total,
-    orderType: isDelivery ? "delivery" : "pickup",
+    orderType: isDelivery ? "delivery" : isCar ? "car" : "pickup",
+    branchId: branch?.id ?? null,
+    branchName: branch?.name ?? null,
+    ...car,
     deliveryLat: lat,
     deliveryLng: lng,
     deliveryAddress: isDelivery ? cleanText(request.deliveryAddress, MAX_ADDRESS) : null,

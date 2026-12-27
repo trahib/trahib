@@ -1,12 +1,12 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A,C={
-cb_(d){var y=d.a
-if(y<0){y=new B.bC(0-y).a
-return"\u062a\u0623\u062e\u0631 "+A.f.d_(y,6e7)+" \u062f "+A.f.ah(A.f.d_(y,1e6),60)+" \u062b"}return A.c.dG(A.f.j(A.f.d_(y,6e7)),2,"0")+":"+A.c.dG(A.f.j(A.f.ah(A.f.d_(y,1e6),60)),2,"0")}},D
+$__dart_deferred_initializers__.current=function(a,b,c,$){var B,A={ad4:function ad4(){}},C
 B=c[0]
-A=c[2]
-C=a.updateHolder(c[12],C)
-D=c[37]
-var z=a.updateTypes([]);(function constants(){var y=a.makeConstList
-D.KV=y([A.je,A.vR,A.i4],B.a9("z<h3>"))})()};
-(a=>{a["dhYdimyS+5mWanmn0AZ8sWyqNw8="]=a.current})($__dart_deferred_initializers__);
+A=a.updateHolder(c[12],A)
+C=c[36]
+A.ad4.prototype={
+qX(d){return Math.pow(2,-10*d)*Math.sin((d-0.1)*6.283185307179586/0.4)+1},
+j(d){return"ElasticOutCurve(0.4)"}}
+var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
+y(A.ad4,B.kF)})()
+B.mY(b.typeUniverse,JSON.parse('{"ad4":{"kF":[]}}'));(function constants(){C.xC=new A.ad4()})()};
+(a=>{a["Cg1gObKUplp8C7JM6LYGG0utPSU="]=a.current})($__dart_deferred_initializers__);

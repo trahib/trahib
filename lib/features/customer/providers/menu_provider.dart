@@ -70,3 +70,6 @@ final filteredMenuProvider = Provider<List<MenuItemModel>>((ref) {
           item.description.toLowerCase().contains(query))
       .toList();
 });
+
+// قسم تفتحه الشاشة الرئيسية عند وصولها (من بانر في صفحة العروض مثلاً)، ثم يُصفَّر
+final pendingMenuCategoryProvider = StateProvider<String?>((ref) => null);

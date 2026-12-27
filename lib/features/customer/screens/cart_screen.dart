@@ -1,3 +1,5 @@
+import 'dart:html' as html;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:js' as js;
@@ -39,6 +41,8 @@ import '../models/delivery_location_result.dart';
 import 'delivery_location_picker_screen.dart' deferred as location_picker;
 import '../providers/menu_provider.dart';
 import '../../../shared/widgets/brand.dart';
+import '../../../core/providers/branch_provider.dart';
+import '../widgets/order_mode_widgets.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -53,6 +57,10 @@ String _noPaymentMethodText(bool isDelivery) => isDelivery
 
 class _CartScreenState extends ConsumerState<CartScreen> {
   final _notesController = TextEditingController();
+  // بيانات السيارة لطلب «استلام من السيارة»: محفوظة في المتصفح للطلب القادم
+  final _carModelCtrl = TextEditingController(text: html.window.localStorage['car_model'] ?? '');
+  final _carColorCtrl = TextEditingController(text: html.window.localStorage['car_color'] ?? '');
+  final _carPlateCtrl = TextEditingController(text: html.window.localStorage['car_plate'] ?? '');
   bool _isPlacingOrder = false;
   // مفتاح منع التكرار (SEC-009): يبقى نفسه عند إعادة إرسال الطلب نفسه، ويتجدد إن تغيّر
   String? _orderKey;
@@ -157,6 +165,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
   @override
   void dispose() {
     _notesController.dispose();
+    _carModelCtrl.dispose();
+    _carColorCtrl.dispose();
+    _carPlateCtrl.dispose();
     super.dispose();
   }
 
@@ -389,6 +400,32 @@ class _CartScreenState extends ConsumerState<CartScreen> {
 
       final isDelivery =
           settings.deliveryEnabled && _orderType == OrderType.delivery;
+      final isCar = !isDelivery && settings.carPickupEnabled && _orderType == OrderType.car;
+
+      if (ref.read(needsBranchChoiceProvider)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('اختر الفرع أولاً'),
+          backgroundColor: AppColors.warning,
+        ));
+        context.push('/branches');
+        return;
+      }
+      final carModel = _carModelCtrl.text.trim();
+      final carColor = _carColorCtrl.text.trim();
+      final carPlate = _carPlateCtrl.text.trim();
+      if (isCar && (carModel.isEmpty || carPlate.isEmpty)) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('اكتب نوع سيارتك ورقم اللوحة'),
+          backgroundColor: AppColors.warning,
+        ));
+        return;
+      }
+      if (isCar) {
+        html.window.localStorage['car_model'] = carModel;
+        html.window.localStorage['car_color'] = carColor;
+        html.window.localStorage['car_plate'] = carPlate;
+      }
+      final branch = ref.read(selectedBranchProvider);
 
       if (isDelivery && (_deliveryLat == null || _deliveryLng == null)) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -444,7 +481,13 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       final request = <String, dynamic>{
         'items': ref.read(cartProvider).map((c) => c.toOrderRequest()).toList(),
         'combos': ref.read(comboCartProvider).map((e) => e.toOrderRequest()).toList(),
-        'orderType': (isDelivery ? OrderType.delivery : OrderType.pickup).name,
+        'orderType': (isDelivery ? OrderType.delivery : isCar ? OrderType.car : OrderType.pickup).name,
+        if (branch != null) 'branchId': branch.id,
+        if (isCar) ...{
+          'carModel': carModel,
+          'carColor': carColor,
+          'carPlate': carPlate,
+        },
         if (isDelivery) ...{
           'deliveryLat': _deliveryLat,
           'deliveryLng': _deliveryLng,
@@ -697,14 +740,22 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                         ),
                       ),
 
-                      if (settings.deliveryEnabled) ...[
+                      if (availableOrderTypes(settings).length > 1) ...[
                         const SizedBox(height: 16),
-                        _OrderTypeToggle(
-                          orderType: _orderType,
-                          onChanged: (t) {
-                            setState(() => _orderType = t);
-                            ref.read(orderTypeProvider.notifier).state = t;
-                          },
+                        OrderTypeSegmented(
+                          onChanged: (t) => setState(() => _orderType = t),
+                        ),
+                      ],
+
+                      const SizedBox(height: 12),
+                      const _BranchRow(),
+
+                      if (_orderType == OrderType.car && !isDelivery && settings.carPickupEnabled) ...[
+                        const SizedBox(height: 12),
+                        _CarDetailsCard(
+                          model: _carModelCtrl,
+                          color: _carColorCtrl,
+                          plate: _carPlateCtrl,
                         ),
                       ],
 
@@ -732,7 +783,9 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                                     ? (pricing.zoneName != null
                                         ? '${AppStrings.deliveryFee} (${pricing.zoneName})'
                                         : AppStrings.deliveryFee)
-                                    : 'الاستلام من المطعم',
+                                    : _orderType == OrderType.car && settings.carPickupEnabled
+                                        ? 'الاستلام من السيارة'
+                                        : 'الاستلام من الفرع',
                                 !isDelivery
                                     ? 'مجاناً'
                                     : pricePendingLocation
@@ -1281,37 +1334,122 @@ class _DeliveryLocationCard extends StatelessWidget {
   }
 }
 
-class _OrderTypeToggle extends StatelessWidget {
-  final OrderType orderType;
-  final ValueChanged<OrderType> onChanged;
+// الفرع الذي يُحضَّر فيه الطلب، مع زر تغييره (يظهر عند وجود أكثر من فرع)
+class _BranchRow extends ConsumerWidget {
+  const _BranchRow();
 
-  const _OrderTypeToggle({required this.orderType, required this.onChanged});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final branches = ref.watch(branchesProvider).valueOrNull ?? const [];
+    if (branches.isEmpty) return const SizedBox.shrink();
+    final branch = ref.watch(selectedBranchProvider);
+    final many = branches.length > 1;
+    return Material(
+      color: AppColors.cardBackground,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: many ? () => context.push('/branches') : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: branch == null ? AppColors.warning : AppColors.gold.withValues(alpha: 0.3),
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.storefront_outlined, color: AppColors.burgundy),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('الفرع', style: TextStyle(color: AppColors.textSecondary, fontSize: 11.5)),
+                    Text(
+                      branch?.name ?? 'اختر الفرع',
+                      style: TextStyle(
+                        color: branch == null ? AppColors.warning : AppColors.textPrimary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (many)
+                Text('تغيير', style: TextStyle(color: AppColors.burgundy, fontWeight: FontWeight.w700)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// بيانات السيارة: النوع واللون واللوحة، ليعرف الموظف سيارة العميل عند الفرع
+class _CarDetailsCard extends StatelessWidget {
+  final TextEditingController model;
+  final TextEditingController color;
+  final TextEditingController plate;
+  const _CarDetailsCard({required this.model, required this.color, required this.plate});
 
   @override
   Widget build(BuildContext context) {
+    InputDecoration deco(String label, String hint, IconData icon) => InputDecoration(
+          labelText: label,
+          hintText: hint,
+          prefixIcon: Icon(icon, size: 20),
+          isDense: true,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        );
     return Container(
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: _ToggleOption(
-              label: 'استلام من المطعم',
-              icon: Icons.storefront,
-              isSelected: orderType == OrderType.pickup,
-              onTap: () => onChanged(OrderType.pickup),
-            ),
+          Row(
+            children: [
+              Icon(Icons.directions_car_filled_outlined, color: AppColors.burgundy),
+              const SizedBox(width: 8),
+              Text('بيانات سيارتك',
+                  style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
+            ],
           ),
-          Expanded(
-            child: _ToggleOption(
-              label: 'توصيل',
-              icon: Icons.delivery_dining,
-              isSelected: orderType == OrderType.delivery,
-              onTap: () => onChanged(OrderType.delivery),
-            ),
+          const SizedBox(height: 4),
+          Text('نوصل طلبك لسيارتك عند الفرع',
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          const SizedBox(height: 12),
+          TextField(
+            controller: model,
+            maxLength: 40,
+            decoration: deco('نوع السيارة', 'مثال: كامري', Icons.directions_car_outlined)
+                .copyWith(counterText: ''),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: color,
+                  maxLength: 40,
+                  decoration: deco('اللون', 'أبيض', Icons.palette_outlined).copyWith(counterText: ''),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: plate,
+                  maxLength: 40,
+                  decoration: deco('رقم اللوحة', 'أ ب ج 1234', Icons.pin_outlined).copyWith(counterText: ''),
+                ),
+              ),
+            ],
           ),
         ],
       ),

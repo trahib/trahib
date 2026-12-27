@@ -16,6 +16,9 @@ import 'core/theme/k_design.dart';
 import 'features/auth/screens/staff_login_screen.dart';
 import 'features/customer/screens/customer_home_screen.dart';
 import 'features/customer/screens/order_type_screen.dart';
+import 'features/customer/screens/branch_picker_screen.dart';
+import 'features/customer/screens/offers_screen.dart';
+import 'features/customer/screens/favorites_screen.dart';
 import 'features/customer/screens/cart_screen.dart';
 import 'features/customer/screens/item_detail_screen.dart';
 import 'features/customer/screens/order_tracking_screen.dart' deferred as tracking;
@@ -71,6 +74,9 @@ final _routerProvider = Provider<GoRouter>((ref) {
           loc.startsWith('/track') ||
           loc.startsWith('/profile') ||
           loc.startsWith('/orders') ||
+          loc.startsWith('/branches') ||
+          loc.startsWith('/offers') ||
+          loc.startsWith('/favorites') ||
           loc.startsWith('/support') ||
           loc.startsWith('/game') ||
           loc == '/play' ||
@@ -163,6 +169,19 @@ final _routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/home',
         builder: (_, __) => const CustomerDesignScope(child: CustomerHomeScreen()),
+      ),
+      GoRoute(
+        path: '/branches',
+        builder: (_, state) => CustomerDesignScope(
+            child: BranchPickerScreen(next: state.uri.queryParameters['next'])),
+      ),
+      GoRoute(
+        path: '/offers',
+        builder: (_, __) => const CustomerDesignScope(child: OffersScreen()),
+      ),
+      GoRoute(
+        path: '/favorites',
+        builder: (_, __) => const CustomerDesignScope(child: FavoritesScreen()),
       ),
       GoRoute(
         path: '/cart',
@@ -324,6 +343,10 @@ final _routerProvider = Provider<GoRouter>((ref) {
             builder: (_, __) => _adminPage(() => admin.AdminOrderSettingsScreen()),
           ),
           GoRoute(
+            path: '/admin/branches',
+            builder: (_, __) => _adminPage(() => admin.AdminBranchesScreen()),
+          ),
+          GoRoute(
             path: '/admin/delivery-zones',
             builder: (_, __) => _adminPage(() => admin.AdminDeliveryZonesScreen()),
           ),
@@ -409,6 +432,7 @@ const Map<String, String> _adminRoutePermissions = {
   '/admin/appearance': Perm.appearance,
   '/admin/users': Perm.users,
   '/admin/delivery-zones': Perm.delivery,
+  '/admin/branches': Perm.settings,
   '/admin/reports': Perm.reports,
   '/admin/reconciliation': Perm.orders,
   '/admin/transactions': Perm.orders,

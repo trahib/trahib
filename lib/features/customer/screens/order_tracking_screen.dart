@@ -440,7 +440,11 @@ class _OrderTrackingContentState extends ConsumerState<_OrderTrackingContent> {
                           border: Border.all(color: AppColors.purple.withOpacity(0.3)),
                         ),
                         child: Text(
-                          order.orderType == OrderType.pickup ? 'لحظات ويجهز طلبك، اتجه للفرع' : 'طلبك على وشك أن يجهز، بقي القليل',
+                          order.orderType == OrderType.pickup
+                              ? 'لحظات ويجهز طلبك، اتجه للفرع'
+                              : order.orderType == OrderType.car
+                                  ? 'لحظات ويجهز طلبك، انتظرنا في سيارتك عند الفرع'
+                                  : 'طلبك على وشك أن يجهز، بقي القليل',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: AppColors.purple,
@@ -841,7 +845,11 @@ class _OrderTrackingContentState extends ConsumerState<_OrderTrackingContent> {
         return Icons.restaurant;
       case OrderStatus.ready:
         // طلب الاستلام لا يمر بمندوب توصيل أصلاً — أيقونة الدبّاب هنا مضلِّلة
-        return orderType == OrderType.pickup ? Icons.storefront : Icons.delivery_dining;
+        return orderType == OrderType.pickup
+            ? Icons.storefront
+            : orderType == OrderType.car
+                ? Icons.directions_car_filled_outlined
+                : Icons.delivery_dining;
       case OrderStatus.outForDelivery:
         return Icons.two_wheeler;
       case OrderStatus.delivered:

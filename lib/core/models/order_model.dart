@@ -12,10 +12,23 @@ enum OrderStatus {
   cancelled,
 }
 
-enum OrderType { delivery, pickup }
+// car: استلام من السيارة عند الفرع (العميل ينتظر في سيارته)
+enum OrderType { delivery, pickup, car }
 
 extension OrderTypeExt on OrderType {
-  String get label => this == OrderType.delivery ? 'توصيل' : 'استلام من المطعم';
+  String get label {
+    switch (this) {
+      case OrderType.delivery:
+        return 'توصيل';
+      case OrderType.pickup:
+        return 'استلام من الفرع';
+      case OrderType.car:
+        return 'استلام من السيارة';
+    }
+  }
+
+  // استلام من الفرع أو السيارة: بلا مندوب ولا رسوم توصيل
+  bool get isPickupLike => this != OrderType.delivery;
 }
 
 // طريقة الدفع — بطاقة/آبل باي/مدى غير مفعّلة حالياً في الواجهة (لا توجد
@@ -261,6 +274,13 @@ class OrderModel {
   final String? deliveryAddress;
   final String? deliveryZoneId;
   final String? deliveryZoneName;
+  // الفرع الذي يُحضَّر فيه الطلب (null لمطعم بفرع واحد)
+  final String? branchId;
+  final String? branchName;
+  // بيانات السيارة لطلب «استلام من السيارة»
+  final String? carModel;
+  final String? carColor;
+  final String? carPlate;
   final String? driverId;
   final String? driverName;
   final String? driverPhone;
@@ -318,6 +338,11 @@ class OrderModel {
     this.deliveryAddress,
     this.deliveryZoneId,
     this.deliveryZoneName,
+    this.branchId,
+    this.branchName,
+    this.carModel,
+    this.carColor,
+    this.carPlate,
     this.driverId,
     this.driverName,
     this.driverPhone,
@@ -342,6 +367,12 @@ class OrderModel {
   });
 
   bool get hasDeliveryLocation => deliveryLat != null && deliveryLng != null;
+
+  // «كامري · أبيض · أ ب ج 123»
+  String get carLabel => [carModel, carColor, carPlate]
+      .whereType<String>()
+      .where((s) => s.trim().isNotEmpty)
+      .join(' · ');
 
   // تنسيق 4 خانات على الأقل (0001، 0042، 1234...) — أوضح بصرياً من رقم
   // مفرد صغير، ويكبر تلقائياً بلا مشاكل إن تجاوز 9999
@@ -434,6 +465,11 @@ class OrderModel {
       deliveryAddress: map['deliveryAddress'],
       deliveryZoneId: map['deliveryZoneId'],
       deliveryZoneName: map['deliveryZoneName'],
+      branchId: map['branchId'] as String?,
+      branchName: map['branchName'] as String?,
+      carModel: map['carModel'] as String?,
+      carColor: map['carColor'] as String?,
+      carPlate: map['carPlate'] as String?,
       driverId: map['driverId'],
       driverName: map['driverName'],
       driverPhone: map['driverPhone'],
@@ -498,6 +534,11 @@ class OrderModel {
       'deliveryAddress': deliveryAddress,
       'deliveryZoneId': deliveryZoneId,
       'deliveryZoneName': deliveryZoneName,
+      'branchId': branchId,
+      'branchName': branchName,
+      'carModel': carModel,
+      'carColor': carColor,
+      'carPlate': carPlate,
       'driverId': driverId,
       'driverName': driverName,
       'driverPhone': driverPhone,
@@ -558,6 +599,11 @@ class OrderModel {
       deliveryAddress: deliveryAddress,
       deliveryZoneId: deliveryZoneId,
       deliveryZoneName: deliveryZoneName,
+      branchId: branchId,
+      branchName: branchName,
+      carModel: carModel,
+      carColor: carColor,
+      carPlate: carPlate,
       driverId: driverId ?? this.driverId,
       driverName: driverName ?? this.driverName,
       driverPhone: driverPhone ?? this.driverPhone,

@@ -13,6 +13,7 @@ import '../../../core/theme/k_design.dart';
 import '../../../shared/widgets/menu_item_image.dart';
 import '../providers/menu_provider.dart';
 import '../screens/combo_detail_sheet.dart';
+import 'favorite_button.dart';
 
 // إضافة سريعة (صنف بلا خيارات، أول قطعة) مع تغذية راجعة موحّدة — بنفس رسالة
 // النجاح المستخدمة عند الإضافة عبر نافذة الخيارات، بدل الاعتماد فقط على
@@ -77,9 +78,8 @@ class MenuItemListCard extends ConsumerWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(d.modern ? 0 : 20),
-        onTap: available && customizable
-            ? () => _showOptionsSheet(context)
-            : null,
+        // الضغط على الصنف يفتح صفحته الكاملة (الصورة والوصف والخيارات)
+        onTap: available ? () => context.push('/item/${item.id}') : null,
         child: Opacity(
           opacity: d.modern && !available ? 0.5 : 1,
           child: Padding(
@@ -92,8 +92,8 @@ class MenuItemListCard extends ConsumerWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: SizedBox(
-                  width: d.modern ? 96 : 88,
-                  height: d.modern ? 96 : 88,
+                  width: d.modern ? 96 : 104,
+                  height: d.modern ? 96 : 104,
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -115,15 +115,23 @@ class MenuItemListCard extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.name,
-                      style: TextStyle(
-                        color: available
-                            ? AppColors.textPrimary
-                            : AppColors.textHint,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 15,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.name,
+                            style: TextStyle(
+                              color: available
+                                  ? AppColors.textPrimary
+                                  : AppColors.textHint,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                          ),
+                        ),
+                        FavoriteButton(itemId: item.id, size: 20),
+                      ],
                     ),
                     if (item.description.isNotEmpty) ...[
                       const SizedBox(height: 3),
@@ -237,8 +245,7 @@ class MenuItemListCard extends ConsumerWidget {
                   clipBehavior: Clip.none,
                   children: [
                     _AddBtn(
-                      onTap: () => _showOptionsSheet(context),
-                      icon: Icons.tune,
+                      onTap: () => context.push('/item/${item.id}'),
                     ),
                     if (totalQty > 0)
                       Positioned(
@@ -282,14 +289,6 @@ class MenuItemListCard extends ConsumerWidget {
     );
   }
 
-  void _showOptionsSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _OptionsSheet(item: item),
-    );
-  }
 
   Widget _placeholder() => Container(
         color: AppColors.surfaceLight,

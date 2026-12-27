@@ -10,7 +10,6 @@ const _storageKey = 'app_order_type';
 
 final orderTypeProvider = StateProvider<OrderType>((ref) {
   ref.listenSelf((_, next) => html.window.sessionStorage[_storageKey] = next.name);
-  return html.window.sessionStorage[_storageKey] == OrderType.delivery.name
-      ? OrderType.delivery
-      : OrderType.pickup;
+  final saved = html.window.sessionStorage[_storageKey];
+  return OrderType.values.firstWhere((t) => t.name == saved, orElse: () => OrderType.pickup);
 });
