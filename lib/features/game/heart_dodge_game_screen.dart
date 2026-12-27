@@ -336,7 +336,7 @@ class _ObstacleWidget extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: const Color(0xFF1A0030),
+          color: AppColors.burgundyDark,
           border: Border.all(color: Colors.white.withOpacity(0.25), width: 1.5),
           boxShadow: [
             BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 8),

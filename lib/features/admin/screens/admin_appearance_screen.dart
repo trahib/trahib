@@ -236,16 +236,22 @@ class _AdminAppearanceScreenState extends ConsumerState<AdminAppearanceScreen> {
 
           _Fold(title: 'الألوان', children: [
             _ColorRow(
-              label: 'اللون الأساسي',
+              label: 'اللون الأساسي (الأزرار والعناوين)',
               color: Color(settings.primaryColor),
               onTap: () => _pickColor(context, Color(settings.primaryColor),
                   (c) => _update(current, (s) => s.copyWith(primaryColor: c.toARGB32()))),
             ),
             _ColorRow(
-              label: 'اللون الثانوي',
+              label: 'اللون الثانوي (التدرجات والخلفيات الداكنة)',
               color: Color(settings.secondaryColor),
               onTap: () => _pickColor(context, Color(settings.secondaryColor),
                   (c) => _update(current, (s) => s.copyWith(secondaryColor: c.toARGB32()))),
+            ),
+            _ColorRow(
+              label: 'لون التفاصيل والحدود والزخارف',
+              color: Color(settings.accentColor),
+              onTap: () => _pickColor(context, Color(settings.accentColor),
+                  (c) => _update(current, (s) => s.copyWith(accentColor: c.toARGB32()))),
             ),
             _ColorRow(
               label: 'لون خلفية التطبيق',

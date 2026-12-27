@@ -63,7 +63,8 @@ class MenuItemListCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(20),
         border: totalQty > 0
             ? Border.all(color: AppColors.purple.withValues(alpha: 0.45), width: 1.4)
-            : null,
+            // حد ذهبي رفيع من الهوية حول كل بطاقة صنف
+            : Border.all(color: AppColors.gold.withValues(alpha: 0.24), width: 1),
         boxShadow: [
           BoxShadow(
             color: totalQty > 0
@@ -322,7 +323,8 @@ class MenuItemGridCard extends ConsumerWidget {
         borderRadius: BorderRadius.circular(18),
         border: totalQty > 0
             ? Border.all(color: AppColors.purple.withValues(alpha: 0.45), width: 1.4)
-            : null,
+            // حد ذهبي رفيع من الهوية حول كل بطاقة صنف
+            : Border.all(color: AppColors.gold.withValues(alpha: 0.24), width: 1),
         boxShadow: [
           BoxShadow(
             color: totalQty > 0

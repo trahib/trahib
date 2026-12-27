@@ -1,8 +1,11 @@
+import '../theme/brand_palette.dart';
+
 // اللون الكئيب القديم → يُحوَّل تلقائياً للأفتح عند القراءة من Firestore
 int _migrateInputColor(dynamic stored) {
   const _old = 0xFFEADFC8;
   const _new = 0xFFF5F0E6;
-  if (stored == null || stored == _old) return _new;
+  if (stored == null) return BrandPalette.inputField;
+  if (stored == _old) return _new;
   return stored as int;
 }
 
@@ -13,6 +16,8 @@ enum CardStyle { rounded, sharp }
 class AppThemeSettings {
   final int primaryColor;
   final int secondaryColor;
+  // الذهبي الرملي: الحدود والزخارف والتفاصيل الصغيرة (هوية تراحيب)
+  final int accentColor;
   final int backgroundColor;
   final int cardColor;
   final int textColor;
@@ -27,13 +32,14 @@ class AppThemeSettings {
   final int transparentItemBgColor;
 
   const AppThemeSettings({
-    this.primaryColor = 0xFF6A0DAD,
-    this.secondaryColor = 0xFF800040,
-    this.backgroundColor = 0xFFF5EEDC,
-    this.cardColor = 0xFFFFFFFF,
-    this.textColor = 0xFF1A0030,
-    this.inputFieldColor = 0xFFF5F0E6,
-    this.fontFamily = 'Cairo',
+    this.primaryColor = BrandPalette.burgundy,
+    this.secondaryColor = BrandPalette.burgundyDark,
+    this.accentColor = BrandPalette.gold,
+    this.backgroundColor = BrandPalette.ivory,
+    this.cardColor = BrandPalette.white,
+    this.textColor = BrandPalette.ink,
+    this.inputFieldColor = BrandPalette.inputField,
+    this.fontFamily = BrandPalette.font,
     this.cardStyle = CardStyle.rounded,
     this.menuDisplayStyle = MenuDisplayStyle.list,
     this.transparentItemBgColor = 0xFFFFFFFF,
@@ -53,15 +59,16 @@ class AppThemeSettings {
 
   factory AppThemeSettings.fromMap(Map<String, dynamic> map) {
     return AppThemeSettings(
-      primaryColor: map['primaryColor'] ?? 0xFF6A0DAD,
-      secondaryColor: map['secondaryColor'] ?? 0xFF800040,
-      backgroundColor: map['backgroundColor'] ?? 0xFFF5EEDC,
-      cardColor: map['cardColor'] ?? 0xFFFFFFFF,
-      textColor: map['textColor'] ?? 0xFF1A0030,
+      primaryColor: map['primaryColor'] ?? BrandPalette.burgundy,
+      secondaryColor: map['secondaryColor'] ?? BrandPalette.burgundyDark,
+      accentColor: map['accentColor'] ?? BrandPalette.gold,
+      backgroundColor: map['backgroundColor'] ?? BrandPalette.ivory,
+      cardColor: map['cardColor'] ?? BrandPalette.white,
+      textColor: map['textColor'] ?? BrandPalette.ink,
       // ترقية تلقائية: اللون الكئيب القديم 0xFFEADFC8 يُستبدل بالأفتح
       inputFieldColor: _migrateInputColor(map['inputFieldColor']),
       transparentItemBgColor: map['transparentItemBgColor'] ?? 0xFFFFFFFF,
-      fontFamily: map['fontFamily'] ?? 'Cairo',
+      fontFamily: map['fontFamily'] ?? BrandPalette.font,
       cardStyle: CardStyle.values.firstWhere(
         (s) => s.name == (map['cardStyle'] ?? 'rounded'),
         orElse: () => CardStyle.rounded,
@@ -77,6 +84,7 @@ class AppThemeSettings {
     return {
       'primaryColor': primaryColor,
       'secondaryColor': secondaryColor,
+      'accentColor': accentColor,
       'backgroundColor': backgroundColor,
       'cardColor': cardColor,
       'textColor': textColor,
@@ -91,6 +99,7 @@ class AppThemeSettings {
   AppThemeSettings copyWith({
     int? primaryColor,
     int? secondaryColor,
+    int? accentColor,
     int? backgroundColor,
     int? cardColor,
     int? textColor,
@@ -103,6 +112,7 @@ class AppThemeSettings {
     return AppThemeSettings(
       primaryColor: primaryColor ?? this.primaryColor,
       secondaryColor: secondaryColor ?? this.secondaryColor,
+      accentColor: accentColor ?? this.accentColor,
       backgroundColor: backgroundColor ?? this.backgroundColor,
       cardColor: cardColor ?? this.cardColor,
       textColor: textColor ?? this.textColor,

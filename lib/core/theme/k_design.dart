@@ -21,14 +21,14 @@ class KDesign extends ThemeExtension<KDesign> {
   /// لون النص الأساسي
   Color get ink => AppColors.textPrimary;
 
-  /// لمسة اللون الثانوي (برتقالي الشعار في مطعم آخر) للتفاصيل الصغيرة فقط
-  Color get accent => AppColors.manjawi;
+  /// لمسة الذهبي الرملي للتفاصيل الصغيرة فقط (هوية تراحيب)
+  Color get accent => AppColors.gold;
 
   /// خلفية هادئة للشرائح والحقول والعناصر غير المختارة
   Color get fill => Color.lerp(AppColors.background, ink, 0.05)!;
 
-  /// خط فاصل رفيع
-  Color get hairline => ink.withValues(alpha: 0.08);
+  /// خط فاصل رفيع بلون ذهبي رملي خافت
+  Color get hairline => AppColors.gold.withValues(alpha: 0.22);
 
   BorderSide get side => BorderSide(color: hairline, width: stroke);
 

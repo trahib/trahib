@@ -11,6 +11,7 @@ import '../../../shared/utils/kitchen_redirect.dart';
 import '../../../core/services/auth_service.dart';
 import '../widgets/admin_nav_list.dart';
 import '../widgets/payment_alert_banner.dart';
+import '../../../shared/widgets/brand.dart';
 import 'admin_advanced_screen.dart';
 
 const double _railCollapsedWidth = 64;
@@ -21,7 +22,8 @@ const _railExpandedPrefKey = 'admin_rail_expanded';
 // حرفياً) — فهي تبقى دائماً "عكس" الواجهة حتى لو غيّر الأدمن لاحقاً ألوان
 // المظهر بالكامل من شاشة "المظهر"، بدل الاعتماد على درجة داكنة ثابتة قد
 // تتطابق يوماً مع لون خلفية اختاره الأدمن نفسه فتفقد اللوحة تميّزها
-Color get _sidebarBg => AppColors.textPrimary;
+// الشريط الجانبي بالعنابي الداكن والعنصر النشط بالذهبي الرملي (هوية تراحيب)
+Color get _sidebarBg => AppColors.burgundyDark;
 Color get _sidebarFg => AppColors.background;
 Color get _sidebarFgMuted => Color.lerp(_sidebarFg, _sidebarBg, 0.45)!;
 
@@ -237,12 +239,16 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                     const SizedBox(height: 6),
                     IconButton(
                       icon: Icon(_expanded ? Icons.menu_open : Icons.menu,
-                          color: AppColors.purpleLight, size: 22),
+                          color: AppColors.goldLight, size: 22),
                       tooltip: _expanded ? 'طي القائمة' : 'توسيع القائمة',
                       onPressed: () => _setExpanded(!_expanded),
                     ),
                     if (_expanded) ...[
                       const SizedBox(height: 4),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(20, 2, 20, 10),
+                        child: BrandWordmark(height: 26, tone: WordmarkTone.gold),
+                      ),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Column(
@@ -258,7 +264,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                               _SystemRoleBadge('مدير النظام', Colors.amber),
                             if (user != null && !user.isSuperAdmin &&
                                 user.systemRole == SystemRole.assistantAdmin)
-                              _SystemRoleBadge('مساعد المدير', AppColors.purpleLight),
+                              _SystemRoleBadge('مساعد المدير', AppColors.goldLight),
                           ],
                         ),
                       ),
@@ -282,7 +288,7 @@ class _AdminShellState extends ConsumerState<AdminShell> {
                     if (user?.hasKitchenAccess == true)
                       IconButton(
                         icon: Icon(Icons.soup_kitchen_outlined,
-                            color: AppColors.manjawi, size: 20),
+                            color: AppColors.goldLight, size: 20),
                         tooltip: 'فتح واجهة المطبخ',
                         onPressed: redirectToKitchenLite,
                       ),
@@ -359,7 +365,7 @@ class _NavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? AppColors.purpleLight : _sidebarFgMuted;
+    final color = selected ? AppColors.goldLight : _sidebarFgMuted;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Material(
@@ -372,7 +378,7 @@ class _NavRow extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 0),
             alignment: expanded ? Alignment.centerRight : Alignment.center,
             decoration: BoxDecoration(
-              color: selected ? AppColors.purpleLight.withOpacity(0.18) : null,
+              color: selected ? AppColors.gold.withOpacity(0.2) : null,
               borderRadius: BorderRadius.circular(10),
             ),
             child: expanded
