@@ -1,0 +1,140 @@
+name: Build Flutter Web
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'build/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      HAS_FIREBASE_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # كل مطعم يُبنى بإعداده من tenants/<المطعم>/tenant.json. المطعم في build/web كما
+      # كان، وكل مطعم آخر في build/web_<المطعم> لمشروع Vercel خاص به.
+      # الصفحات الخفيفة تُنسخ كما هي بلا بناء:
+      #   /k/ المطبخ لأجهزة الكاشير الضعيفة (راجع lib/shared/utils/kitchen_redirect.dart)
+      #   /a/ مدخل الإدارة بهوية تثبيت خاصة به، /m/ المنيو للمشاركة
+      - name: Build web (all restaurants)
+        env:
+          # المفتاح العام الحقيقي لميسر، للمطعم وحده. يضعه المالك، وغيابه يخفي الدفع الإلكتروني
+          MOYASAR_PK: ${{ vars.MOYASAR_PUBLISHABLE_KEY_LIVE }}
+        run: |
+          if [ -n "$MOYASAR_PK" ] && [ "${MOYASAR_PK#pk_live_}" = "$MOYASAR_PK" ]; then
+            echo "::error::MOYASAR_PUBLISHABLE_KEY_LIVE must be a pk_live_ key"; exit 1
+          fi
+          publish_lite() {
+            out=$1
+            rm -rf "$out/k" "$out/a" "$out/m"
+            mkdir -p "$out/k" "$out/a" "$out/m"
+            cp -r web_kitchen_lite/* "$out/k/"
+            # بصمة ملفات الصفحة نفسها، حتى لا يظهر تنبيه التحديث إلا عند تغيّرها
+            find web_kitchen_lite -type f | sort | xargs cat | sha256sum | cut -d' ' -f1 > "$out/k/version.txt"
+            cp -r web_admin_entry/* "$out/a/"
+            cp -r web_menu_lite/* "$out/m/"
+          }
+
+          flutter build web --release --dart-define-from-file=tenants/main/tenant.json \
+            --dart-define=MOYASAR_PUBLISHABLE_KEY="$MOYASAR_PK"
+          publish_lite build/web
+          # توثيق نطاق الموقع لـ Apple Pay. ملف ميسر نفسه للتجريبي والحقيقي (قورن حرفياً 2026-12-18)
+          mkdir -p build/web/.well-known
+          cp apple-pay/apple-developer-merchantid-domain-association build/web/.well-known/
+          # عناوين الواجهات المستقلة من إعداد المطعم (فارغة = عنوان واحد كما كان)
+          node tool/write_hosts.mjs tenants/main/tenant.json build/web
+
+          for tenant in $(ls tenants); do
+            [ "$tenant" = "main" ] && continue
+            # مطعم لم يُكمَل إعداد مشروعه بعد لا يُبنى
+            if [ -z "$(jq -r '.FIREBASE_PROJECT_ID' "tenants/$tenant/tenant.json")" ]; then
+              echo "::notice::skipping $tenant (FIREBASE_PROJECT_ID not set yet)"
+              continue
+            fi
+            mv build/web /tmp/web_main
+            flutter build web --release --dart-define-from-file="tenants/$tenant/tenant.json"
+            rm -rf "build/web_$tenant"
+            mv build/web "build/web_$tenant"
+            mv /tmp/web_main build/web
+            publish_lite "build/web_$tenant"
+            node tool/apply_tenant.mjs "$tenant" "build/web_$tenant"
+            node tool/write_hosts.mjs "tenants/$tenant/tenant.json" "build/web_$tenant"
+          done
+
+      # يُنشر مباشرة بعد البناء (قبل الالتزام بالمخرجات) بدل الاعتماد على
+      # تشغيل منفصل يُحفَّز بتعديل build/web — التزام البناء يحمل [skip ci]
+      # فيُعطَّل أي تشغيل جديد لأي workflow أصلاً على ذلك الالتزام
+      - name: Install Firebase CLI
+        if: env.HAS_FIREBASE_SA == 'true'
+        run: npm install -g firebase-tools@15.37.0
+
+      - name: Deploy to Firebase Hosting
+        if: env.HAS_FIREBASE_SA == 'true'
+        run: |
+          echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > /tmp/firebase-sa.json
+          firebase hosting:sites:create restaurant --project your-firebase-project || true
+          firebase deploy --only hosting --project your-firebase-project --non-interactive
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: /tmp/firebase-sa.json
+
+      # مخرجات البناء تُحفظ في فرع web-build، لا في main: main محمي بقاعدة main-protect
+      # (لا يدخله شيء إلا بطلب دمج يوافق عليه المالك، D-018)، فكان دفع البناء إليه يُرفض.
+      # Vercel ينشر من web-build. محتوى الفرع = آخر main + مخرجات البناء، والالتزامات
+      # تتراكم فوق بعضها (بلا دفع قسري).
+      - name: Commit and push build
+        run: |
+          git config user.email "bot@example.com"
+          git config user.name "deploy-bot"
+          # احتفظ بمخرجات البناء الجديدة (كل المطاعم) جانباً
+          rm -rf /tmp/web-build-output && mkdir -p /tmp/web-build-output
+          for d in build/web build/web_*; do [ -d "$d" ] && cp -r "$d" /tmp/web-build-output/; done
+          sync_branch() {
+            git fetch origin main
+            rm -rf build/web build/web_*
+            if git fetch --depth 1 origin web-build 2>/dev/null; then
+              git checkout -q -f -B web-build FETCH_HEAD
+            else
+              git checkout -q -f -B web-build origin/main
+            fi
+            # شجرة الفرع تصبح شجرة main الحالية تماماً، ثم تُضاف فوقها مخرجات البناء
+            git read-tree -u --reset origin/main
+            for d in /tmp/web-build-output/*; do
+              name=$(basename "$d")
+              rm -rf "build/$name"
+              mkdir -p build
+              cp -r "$d" "build/$name"
+              git add "build/$name" -f
+            done
+            git diff --cached --quiet || git commit -q -m "build: update web from ${GITHUB_SHA::7} [skip ci]"
+          }
+          for i in 1 2 3 4 5; do
+            sync_branch
+            if git push origin web-build; then echo "pushed web-build"; exit 0; fi
+            echo "Push rejected, retrying ($i)..."
+            sleep 3
+          done
+          echo "::error::could not push build output to web-build"
+          exit 1

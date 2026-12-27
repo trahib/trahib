@@ -1,0 +1,78 @@
+name: Build Sunmi Print Bridge APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'sunmi_print_bridge/**'
+      - '.github/workflows/build-sunmi-bridge.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # مشروع أندرويد أصلي خالص (Kotlin، بلا فلاتر) — راجع sunmi_print_bridge/
+      # لا حاجة لملف gradlew مرفوع في المستودع، هذا الإجراء يوفّر Gradle نفسه
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
+
+      # مفتاح توقيع ثابت يُلتزَم به مرة واحدة في المستودع — بدونه، كل عامل
+      # CI جديد يولِّد مفتاح debug عشوائياً مختلفاً، فيرفض أندرويد تثبيت أي
+      # بناء جديد فوق السابق بصمت (راجع التعليق في app/build.gradle)
+      - name: Ensure stable signing keystore exists
+        working-directory: sunmi_print_bridge
+        run: |
+          mkdir -p keystore
+          if [ ! -f keystore/bridge-release.keystore ]; then
+            keytool -genkeypair -v -keystore keystore/bridge-release.keystore \
+              -alias bridge -keyalg RSA -keysize 2048 -validity 36500 \
+              -storepass CHANGE_ME_PASSWORD -keypass CHANGE_ME_PASSWORD \
+              -dname "CN=Print Bridge, OU=Restaurant, O=Restaurant, C=SA"
+            git config user.email "bot@example.com"
+            git config user.name "deploy-bot"
+            git add keystore/bridge-release.keystore -f
+            git commit -m "chore: إضافة مفتاح توقيع ثابت لتطبيق جسر الطباعة [skip ci]"
+            for i in 1 2 3 4 5; do
+              if git push; then break; fi
+              echo "Push rejected, retrying after rebase ($i)..."
+              git checkout -- . || true
+              git pull --rebase origin main
+              sleep 3
+            done
+          fi
+
+      - name: Build release APK
+        working-directory: sunmi_print_bridge
+        run: gradle assembleRelease --no-daemon
+
+      - name: Publish APK to repo
+        run: |
+          mkdir -p sunmi_print_bridge/release
+          cp sunmi_print_bridge/app/build/outputs/apk/release/app-release.apk sunmi_print_bridge/release/sunmi-print-bridge.apk
+          git config user.email "bot@example.com"
+          git config user.name "deploy-bot"
+          git add sunmi_print_bridge/release/sunmi-print-bridge.apk -f
+          git diff --staged --quiet && echo "No changes" && exit 0
+          git commit -m "build: sunmi-print-bridge apk [skip ci]"
+          # قد يكون main قد تحرّك (مثلاً تشغيل build-web.yml المتزامن يرفع
+          # التزامه الخاص) بين سحب هذا التشغيل للكود وبين وصوله لهذه الخطوة
+          # — إعادة المحاولة بعد rebase تمنع رفض الدفع (rejected، fetch first)
+          for i in 1 2 3 4 5; do
+            if git push; then break; fi
+            echo "Push rejected, retrying after rebase ($i)..."
+            git pull --rebase origin main
+            sleep 3
+          done

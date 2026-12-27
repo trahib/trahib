@@ -1,0 +1,41 @@
+name: Scaffold Android platform (one-time)
+
+# يُشغَّل يدوياً مرة واحدة فقط لتوليد مجلد android/ باستخدام أدوات Flutter
+# الرسمية نفسها (بدل كتابته يدوياً — يضمن تطابق نسخة gradle wrapper وكل
+# الملفات الثنائية مع نسخة Flutter الفعلية المستخدمة في البناء)
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  scaffold:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Generate android/ platform folder
+        run: flutter create --platforms=android --org com.restaurant --project-name restaurant_app .
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate launcher icons from restaurant logo
+        run: dart run flutter_launcher_icons
+
+      - name: Commit and push android/
+        run: |
+          git config user.email "bot@example.com"
+          git config user.name "deploy-bot"
+          git add android -f
+          git diff --staged --quiet && echo "No changes" && exit 0
+          git commit -m "build: scaffold android/ platform folder + generate launcher icons [skip ci]"
+          git push

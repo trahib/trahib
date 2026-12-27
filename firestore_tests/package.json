@@ -1,0 +1,12 @@
+{
+  "name": "restaurant-firestore-rules-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-reporter=spec rules.test.mjs order-idempotency.test.mjs order-limit.test.mjs online-payment.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "^13.0.0"
+  }
+}
