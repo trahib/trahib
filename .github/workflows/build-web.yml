@@ -95,8 +95,8 @@ jobs:
         if: env.HAS_FIREBASE_SA == 'true'
         run: |
           echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > /tmp/firebase-sa.json
-          firebase hosting:sites:create restaurant --project your-firebase-project || true
-          firebase deploy --only hosting --project your-firebase-project --non-interactive
+          firebase hosting:sites:create trahib-d7ba5 --project trahib-d7ba5 || true
+          firebase deploy --only hosting --project trahib-d7ba5 --non-interactive
         env:
           GOOGLE_APPLICATION_CREDENTIALS: /tmp/firebase-sa.json
 

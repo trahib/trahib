@@ -461,7 +461,7 @@
       }
 
       // Fetch fresh URL in background and update cache for next visit
-      fetch('https://firestore.googleapis.com/v1/projects/your-firebase-project/databases/(default)/documents/settings/restaurant?key=YOUR_FIREBASE_WEB_API_KEY')
+      fetch('https://firestore.googleapis.com/v1/projects/trahib-d7ba5/databases/(default)/documents/settings/restaurant?key=AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY')
         .then(function (r) { return r.json(); })
         .then(function (data) {
           var url = data && data.fields && data.fields.logoUrl && data.fields.logoUrl.stringValue;
@@ -519,7 +519,7 @@
 
       // يتحقق أولاً من مفتاح تفعيل الكولاج في إعدادات المطعم قبل أي عرض —
       // حتى نسخة مخزَّنة مسبقاً بالكاش لا تظهر إن أوقفه الأدمن لاحقاً
-      fetch('https://firestore.googleapis.com/v1/projects/your-firebase-project/databases/(default)/documents/settings/restaurant?key=YOUR_FIREBASE_WEB_API_KEY')
+      fetch('https://firestore.googleapis.com/v1/projects/trahib-d7ba5/databases/(default)/documents/settings/restaurant?key=AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY')
         .then(function (r) { return r.json(); })
         .catch(function () { return null; })
         .then(function (settingsData) {
@@ -539,7 +539,7 @@
             } catch (e) {}
           }
 
-          fetch('https://firestore.googleapis.com/v1/projects/your-firebase-project/databases/(default)/documents/splash_images?orderBy=sortOrder&pageSize=40&key=YOUR_FIREBASE_WEB_API_KEY')
+          fetch('https://firestore.googleapis.com/v1/projects/trahib-d7ba5/databases/(default)/documents/splash_images?orderBy=sortOrder&pageSize=40&key=AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY')
             .then(function (r) { return r.json(); })
             .then(function (data) {
               var docs = (data && data.documents) || [];

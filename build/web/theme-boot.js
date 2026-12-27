@@ -40,7 +40,7 @@
   apply(cached && cached.primaryColor != null ? cached : NEUTRAL);
   window.__applyRestaurantTheme = apply;
 
-  fetch('https://firestore.googleapis.com/v1/projects/your-firebase-project/databases/(default)/documents/settings/theme?key=YOUR_FIREBASE_WEB_API_KEY')
+  fetch('https://firestore.googleapis.com/v1/projects/trahib-d7ba5/databases/(default)/documents/settings/theme?key=AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY')
     .then(function (r) { return r.json(); })
     .then(function (data) {
       var f = data && data.fields;

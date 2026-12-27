@@ -10,7 +10,7 @@ import worker from "./worker.js";
 const NOW = new Date("2026-12-12T12:01:00Z");
 const ago = (minutes) => new Date(NOW.getTime() - minutes * 60_000).toISOString();
 const TOKEN = "123:test-token";
-const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "your-firebase-project-staging", MOYASAR_SECRET_KEY: ["sk", "test", "x"].join("_"), TELEGRAM_BOT_TOKEN: TOKEN };
+const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "trahib-d7ba5-staging", MOYASAR_SECRET_KEY: ["sk", "test", "x"].join("_"), TELEGRAM_BOT_TOKEN: TOKEN };
 const NAME = "فهد السري";
 const PHONE = "0512345678";
 
@@ -280,7 +280,7 @@ test("يوم الحد يبدأ منتصف الليل بتوقيت المحيط �
 test("رصيد الرسائل في التجريبي: لا رصيد لها، لا خطأ قراءة", async () => {
   const t = setup();
   t.s.balance = null;
-  t.ctx.env = { ...t.ctx.env, FIREBASE_PROJECT_ID: "your-firebase-project-staging" };
+  t.ctx.env = { ...t.ctx.env, FIREBASE_PROJECT_ID: "trahib-d7ba5-staging" };
   assert.match(await answer(t.ctx, "رصيد"), /فلا رصيد لها/);
   t.ctx.env = { ...t.ctx.env, FIREBASE_PROJECT_ID: "restaurant-live" };
   assert.match(await answer(t.ctx, "رصيد"), /تعذّرت/);

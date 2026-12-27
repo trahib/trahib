@@ -3,7 +3,7 @@ main = "worker.js"
 compatibility_date = "2024-09-01"
 
 [vars]
-FIREBASE_PROJECT_ID = "your-firebase-project"
+FIREBASE_PROJECT_ID = "trahib-d7ba5"
 CLOUDINARY_CLOUD_NAME = "YOUR_CLOUDINARY_CLOUD"
 
 # CLOUDINARY_API_KEY و CLOUDINARY_API_SECRET تُضبطان كأسرار عبر:

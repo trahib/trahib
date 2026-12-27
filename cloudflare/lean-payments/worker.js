@@ -85,7 +85,7 @@ const firestoreOrigin = (env) => env.FIRESTORE_EMULATOR_ORIGIN || "https://fires
 // تقبل رمزاً ثابتاً. لا يوجد في النشر، فالخادم المنشور يتصل بـ Authentica دائماً.
 const authenticaOrigin = (env) => env.AUTHENTICA_ORIGIN || "https://api.authentica.sa";
 
-// النسخة التجريبية (your-firebase-project-staging) لا ترسل رسائل حقيقية: تقبل الرمز الثابت STAGING_FIXED_OTP.
+// النسخة التجريبية (trahib-d7ba5-staging) لا ترسل رسائل حقيقية: تقبل الرمز الثابت STAGING_FIXED_OTP.
 // يعمل فقط إذا اجتمع الشرطان: المتغير مضبوط، ومشروع Firebase ينتهي بـ -staging. خوادم
 // الإنتاج لا تضبط المتغير، ومشاريعها لا تنتهي بـ -staging، فلا يمكن تفعيله عليها خطأً.
 export const stagingOtp = (env) =>

@@ -6,12 +6,12 @@ if ('serviceWorker' in navigator) {
 
 // ─── إعداد فايربيس (نفس بيانات التطبيق الرئيسي) ─────────────────────────
 firebase.initializeApp({
-  apiKey: 'YOUR_FIREBASE_WEB_API_KEY',
-  appId: 'YOUR_FIREBASE_APP_ID',
-  messagingSenderId: 'YOUR_SENDER_ID',
-  projectId: window.__E2E__ ? 'demo-restaurant' : 'your-firebase-project',
-  authDomain: 'your-firebase-project.firebaseapp.com',
-  storageBucket: 'your-firebase-project.firebasestorage.app',
+  apiKey: 'AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY',
+  appId: '1:951728616293:web:c60dc7b781260e3b81a78c',
+  messagingSenderId: '951728616293',
+  projectId: window.__E2E__ ? 'demo-restaurant' : 'trahib-d7ba5',
+  authDomain: 'trahib-d7ba5.firebaseapp.com',
+  storageBucket: 'trahib-d7ba5.firebasestorage.app',
 });
 var auth = firebase.auth();
 var db = firebase.firestore();

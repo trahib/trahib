@@ -3,14 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayRange, MAX_PAGES, nightlyReconciliation, processReconciliation, reconcileDay, riyadhDay } from "./reconcile.js";
 
-const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "your-firebase-project-staging", MOYASAR_SECRET_KEY: "sk_test_" + "x".repeat(8) };
+const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "trahib-d7ba5-staging", MOYASAR_SECRET_KEY: "sk_test_" + "x".repeat(8) };
 const DAY = "2026-12-12";
 const NOON = "2026-12-12T09:00:00.000Z";
 const NOW = new Date("2026-12-12T18:00:00Z");
 
 const pay = (n, over = {}) => ({
   id: `pay-${n}`, status: "paid", amount: 3500, refunded: 0, created_at: NOON,
-  metadata: { project: "your-firebase-project-staging", checkout_id: `chk-${n}` }, ...over,
+  metadata: { project: "trahib-d7ba5-staging", checkout_id: `chk-${n}` }, ...over,
 });
 const order = (n, over = {}) => ({
   id: `chk-${n}`, orderNumber: 1000 + n, paymentMethod: "mada", paymentStatus: "paid",
@@ -123,7 +123,7 @@ test("الصلاحية والمفتاح: غير المدير بصلاحية ال
   assert.equal((await call(admin, { day: "2026-12-13" })).status, 400, "يوم لم يأتِ");
   assert.equal((await call(admin, { action: "delete" })).status, 400);
   assert.equal(s.m.lists, 0);
-  for (const bad of [{ MOYASAR_SECRET_KEY: "sk_live_x" }, { FIREBASE_PROJECT_ID: "your-firebase-project" }, { MOYASAR_SECRET_KEY: undefined }]) {
+  for (const bad of [{ MOYASAR_SECRET_KEY: "sk_live_x" }, { FIREBASE_PROJECT_ID: "trahib-d7ba5" }, { MOYASAR_SECRET_KEY: undefined }]) {
     const res = await processReconciliation({ uid: "u", profile: admin, action: "run", day: DAY }, { ...s.ctx, env: { ...env, ...bad } });
     assert.equal(res.status, 503);
   }
@@ -150,7 +150,7 @@ test("الليلية: اليوم السابق مرة واحدة بين 4:00 و4:
   const s = setup();
   assert.equal(await at("2026-12-13T00:59:00Z", s), null);
   assert.equal(await at("2026-12-13T01:20:00Z", s), null);
-  assert.equal(await at("2026-12-13T01:00:00Z", s, { ...env, FIREBASE_PROJECT_ID: "your-firebase-project" }), null);
+  assert.equal(await at("2026-12-13T01:00:00Z", s, { ...env, FIREBASE_PROJECT_ID: "trahib-d7ba5" }), null);
   assert.equal((await at("2026-12-13T01:00:00Z", s)).day, DAY);
   assert.equal(await at("2026-12-13T01:01:00Z", s), null, "لا تتكرر");
   const down = setup({ pages: [] });

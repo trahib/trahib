@@ -45,7 +45,7 @@ const token = (uid) => {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   return `${b64({ alg: "none" })}.${b64({ user_id: uid, sub: uid, firebase: { sign_in_provider: "password" } })}.`;
 };
-const env = { FIREBASE_PROJECT_ID: "your-firebase-project", FIRESTORE_EMULATOR_ORIGIN: ORIGIN };
+const env = { FIREBASE_PROJECT_ID: "trahib-d7ba5", FIRESTORE_EMULATOR_ORIGIN: ORIGIN };
 const stop = (isAvailable) => worker.fetch(new Request("https://worker.test/menu/option-availability", {
   method: "POST",
   headers: { "Content-Type": "application/json", Authorization: `Bearer ${token("k1")}` },

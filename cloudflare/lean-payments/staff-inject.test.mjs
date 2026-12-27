@@ -27,7 +27,7 @@ const token = (uid, provider = "phone") => {
   const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
   return `${b64({ alg: "none" })}.${b64({ user_id: uid, sub: uid, firebase: { sign_in_provider: provider } })}.`;
 };
-const env = { FIREBASE_PROJECT_ID: "your-firebase-project", FIRESTORE_EMULATOR_ORIGIN: ORIGIN };
+const env = { FIREBASE_PROJECT_ID: "trahib-d7ba5", FIRESTORE_EMULATOR_ORIGIN: ORIGIN };
 const call = (path, body, uid, provider) => worker.fetch(new Request(`https://worker.test${path}`, {
   method: "POST",
   headers: { "Content-Type": "application/json", Authorization: `Bearer ${token(uid, provider)}` },
@@ -70,7 +70,7 @@ test("البند 4: سؤال حالة جلسة برقم غير موقَّع يُ
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (...a) => { reads++; return realFetch(...a); };
   try {
-    const e = { ...env, ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "your-firebase-project-staging", MOYASAR_WEBHOOK_SECRET: "state-secret-0123456789" };
+    const e = { ...env, ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "trahib-d7ba5-staging", MOYASAR_WEBHOOK_SECRET: "state-secret-0123456789" };
     for (const checkoutId of ["AbCdEfGhIjKlMnOpQrSt", "AbCdEfGhIjKlMnOpQrSt_xxxxxxxxxxxx"]) {
       const res = await worker.fetch(new Request("https://worker.test/checkouts/state", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ checkoutId }),

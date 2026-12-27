@@ -3,7 +3,7 @@
     "rules": "firestore.rules"
   },
   "hosting": {
-    "site": "restaurant",
+    "site": "trahib-d7ba5",
     "public": "build/web",
     "ignore": [
       "firebase.json",

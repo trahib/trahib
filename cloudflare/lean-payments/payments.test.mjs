@@ -29,11 +29,11 @@ import {
 import worker from "./worker.js";
 
 const SECRET = "test-webhook-secret-0123456789";
-const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "your-firebase-project-staging", MOYASAR_WEBHOOK_SECRET: SECRET };
+const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "trahib-d7ba5-staging", MOYASAR_WEBHOOK_SECRET: SECRET };
 const NOW = new Date("2026-12-08T12:00:00Z");
 // مفاتيح وهمية تُبنى وقت التشغيل، فلا يشبه نص في المستودع مفتاحاً
 const LIVE = {
-  ONLINE_PAYMENTS: "live", FIREBASE_PROJECT_ID: "your-firebase-project", MOYASAR_WEBHOOK_SECRET: SECRET,
+  ONLINE_PAYMENTS: "live", FIREBASE_PROJECT_ID: "trahib-d7ba5", MOYASAR_WEBHOOK_SECRET: SECRET,
   MOYASAR_SECRET_KEY: ["sk", "live", "x".repeat(20)].join("_"),
 };
 
@@ -89,7 +89,7 @@ const payment = (over = {}) => ({
   amount: 5750,
   currency: "SAR",
   source: { type: "creditcard", company: "mada" },
-  metadata: { checkout_id: "chk_0123456789abcdef", project: "your-firebase-project-staging" },
+  metadata: { checkout_id: "chk_0123456789abcdef", project: "trahib-d7ba5-staging" },
   ...over,
 });
 
@@ -119,7 +119,7 @@ test("live بصيغة غير منطقية لا تُعامل كحية: النص \
 });
 
 test("الوضع الحقيقي: إشعار تجريبي أو بلا live لا يُنشئ طلباً، والحقيقي يُنشئه", async () => {
-  const data = payment({ metadata: { checkout_id: "chk_0123456789abcdef", project: "your-firebase-project" } });
+  const data = payment({ metadata: { checkout_id: "chk_0123456789abcdef", project: "trahib-d7ba5" } });
   for (const live of [false, undefined, "true", 1, null]) {
     const store = memoryStore({ checkouts: [checkout()] });
     assert.equal((await run(event({ live, data }), store, LIVE)).body.result, "mode-mismatch", String(live));
@@ -153,7 +153,7 @@ test("الدفع الحقيقي مفعّل للمطعم وحده: مطعم آخ�
   const toml = readFileSync(new URL("./wrangler.toml", import.meta.url), "utf8").replace(/\r/g, "");
   const block = (name) => (toml.split(/^\[/m).find((b) => b.startsWith(name + "]")) ?? "");
   assert.match(block("vars"), /^ONLINE_PAYMENTS = "live"$/m);
-  assert.match(block("vars"), /^FIREBASE_PROJECT_ID = "your-firebase-project"$/m);
+  assert.match(block("vars"), /^FIREBASE_PROJECT_ID = "trahib-d7ba5"$/m);
   assert.equal(toml.match(/ONLINE_PAYMENTS = "live"/g).length, 1);
 });
 
@@ -171,14 +171,14 @@ test("مقارنة السر", async () => {
 
 test("الدفع الإلكتروني يعمل في الاختبار وعلى مشروع -staging فقط", () => {
   assert.equal(onlinePaymentsMode(env), "test");
-  assert.equal(onlinePaymentsMode({ ...env, FIREBASE_PROJECT_ID: "your-firebase-project" }), null);
+  assert.equal(onlinePaymentsMode({ ...env, FIREBASE_PROJECT_ID: "trahib-d7ba5" }), null);
   assert.equal(onlinePaymentsMode({ ...env, ONLINE_PAYMENTS: "live" }), null);
   assert.equal(onlinePaymentsMode(LIVE), "live");
-  for (const over of [{ FIREBASE_PROJECT_ID: "other-restaurant" }, { FIREBASE_PROJECT_ID: "your-firebase-project-staging" }, { ONLINE_PAYMENTS: "LIVE" },
+  for (const over of [{ FIREBASE_PROJECT_ID: "other-restaurant" }, { FIREBASE_PROJECT_ID: "trahib-d7ba5-staging" }, { ONLINE_PAYMENTS: "LIVE" },
     { ONLINE_PAYMENTS: undefined }, { FIRESTORE_EMULATOR_ORIGIN: "http://127.0.0.1:8080" }]) {
     assert.equal(onlinePaymentsMode({ ...LIVE, ...over }), null, JSON.stringify(over));
   }
-  assert.equal(onlinePaymentsMode({ FIREBASE_PROJECT_ID: "your-firebase-project-staging" }), null);
+  assert.equal(onlinePaymentsMode({ FIREBASE_PROJECT_ID: "trahib-d7ba5-staging" }), null);
 });
 
 test("إشعار صحيح مطابق: يُنشأ الطلب مدفوعاً", async () => {
@@ -217,7 +217,7 @@ test("بلا سر مضبوط أو خارج النسخة التجريبية: 503 
   for (const e of [
     { ...env, MOYASAR_WEBHOOK_SECRET: undefined },
     { ...env, MOYASAR_WEBHOOK_SECRET: "short" },
-    { ...env, FIREBASE_PROJECT_ID: "your-firebase-project" },
+    { ...env, FIREBASE_PROJECT_ID: "trahib-d7ba5" },
     { ...env, ONLINE_PAYMENTS: undefined },
   ]) {
     const store = memoryStore({ checkouts: [checkout()] });
@@ -278,9 +278,9 @@ test("مشروع آخر (المطعم الثاني على حساب ميسر نف
 
 test("جلسة غير موجودة أو معرّف غير صالح: يُتجاهل", async () => {
   const store = memoryStore({ checkouts: [checkout()] });
-  const unknown = payment({ metadata: { checkout_id: "chk_doesnotexist00", project: "your-firebase-project-staging" } });
+  const unknown = payment({ metadata: { checkout_id: "chk_doesnotexist00", project: "trahib-d7ba5-staging" } });
   assert.equal((await run(event({ data: unknown }), store)).body.result, "unknown-checkout");
-  const bad = payment({ metadata: { checkout_id: "../orders/x", project: "your-firebase-project-staging" } });
+  const bad = payment({ metadata: { checkout_id: "../orders/x", project: "trahib-d7ba5-staging" } });
   assert.equal((await run(event({ id: "evt_2", data: bad }), store)).body.result, "no-checkout");
   assert.equal(store.s.orders.size, 0);
 });
@@ -635,7 +635,7 @@ const post = (path, body, e) =>
   );
 
 test("خادم الإنتاج: جلسة الدفع والعودة مرفوضتان، والإشعار 503", async () => {
-  const prod = { FIREBASE_PROJECT_ID: "your-firebase-project", MOYASAR_WEBHOOK_SECRET: SECRET, ONLINE_PAYMENTS: "test" };
+  const prod = { FIREBASE_PROJECT_ID: "trahib-d7ba5", MOYASAR_WEBHOOK_SECRET: SECRET, ONLINE_PAYMENTS: "test" };
   globalThis.fetch = async (u) => {
     throw new Error(`اتصال غير متوقع: ${u}`);
   };
@@ -906,7 +906,7 @@ test("الاسترجاع: مفتاح غير تجريبي أو غائب، أو م
     assert.equal(res.status, 503);
     assert.equal(moyasar.calls.length, 0);
   }
-  assert.equal(refundKeyOk({ ...refundEnv, FIREBASE_PROJECT_ID: "your-firebase-project" }), false);
+  assert.equal(refundKeyOk({ ...refundEnv, FIREBASE_PROJECT_ID: "trahib-d7ba5" }), false);
 });
 
 test("الاسترجاع: دفعة ميسر لا تطابق الطلب ترفض", async () => {
@@ -1156,7 +1156,7 @@ test("الفحص الدوري: لا يمس الطلب قبل دقيقة، ولا
 
   const prod = memoryStore({ checkouts: [checkout({ returnPaymentId: PAY })], orders: [pendingOrder()] });
   const m3 = readMoyasar(found({ id: PAY }));
-  assert.deepEqual(await sweep(prod, m3, { ...refundEnv, FIREBASE_PROJECT_ID: "your-firebase-project" }), []);
+  assert.deepEqual(await sweep(prod, m3, { ...refundEnv, FIREBASE_PROJECT_ID: "trahib-d7ba5" }), []);
   assert.equal(m3.calls, 0);
   assert.equal(prod.s.orders.get(CHK).paymentStatus, "pending");
 });
