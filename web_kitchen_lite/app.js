@@ -15,7 +15,7 @@ firebase.initializeApp({
 });
 var auth = firebase.auth();
 var db = firebase.firestore();
-var WORKER_URL = 'https://YOUR-PAYMENTS-WORKER.workers.dev';
+var WORKER_URL = 'https://restaurant-payments.trahib-sa.workers.dev';
 // تضبطه اختبارات الرحلة (e2e/) فقط، فتعمل الصفحة على المحاكي المحلي
 if (window.__E2E__) {
   db.useEmulator('127.0.0.1', 8080);
