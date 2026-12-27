@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:latlong2/latlong.dart' as ll;
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/map_config.dart';
 import '../../../core/models/branch_model.dart';
 import '../../../core/providers/branch_provider.dart';
 import '../../../core/providers/delivery_location_cache_provider.dart';
@@ -11,7 +14,7 @@ import '../../../shared/widgets/brand.dart';
 import '../../../shared/widgets/loading_widget.dart';
 import '../widgets/order_mode_widgets.dart';
 
-// اختيار الفرع: قائمة الفروع بالمسافة من العميل وحالة كل فرع، ثم زر «تحديد»
+// اختيار الفرع: خريطة فيها الفروع وموقع العميل، وتحتها قائمة الفروع بالمسافة وحالة كل فرع، ثم زر «تحديد»
 class BranchPickerScreen extends ConsumerStatefulWidget {
   final String? next;
   const BranchPickerScreen({super.key, this.next});
@@ -23,6 +26,8 @@ class BranchPickerScreen extends ConsumerStatefulWidget {
 class _BranchPickerScreenState extends ConsumerState<BranchPickerScreen> {
   String? _picked;
   bool _locating = false;
+  final _mapController = MapController();
+  bool _mapReady = false;
 
   @override
   void initState() {
@@ -36,6 +41,14 @@ class _BranchPickerScreenState extends ConsumerState<BranchPickerScreen> {
     setState(() => _locating = true);
     await requestUserLocation(ref);
     if (mounted) setState(() => _locating = false);
+  }
+
+  // اختيار فرع من القائمة أو من الخريطة: يتحدد ويتحرك له الخريطة
+  void _pick(Branch b) {
+    setState(() => _picked = b.id);
+    if (_mapReady && b.hasLocation) {
+      _mapController.move(ll.LatLng(b.lat!, b.lng!), 14);
+    }
   }
 
   void _confirm() {
@@ -87,8 +100,25 @@ class _BranchPickerScreenState extends ConsumerState<BranchPickerScreen> {
                 return da.compareTo(db);
               });
             }
+            final located = sorted.where((b) => b.hasLocation).toList();
+            // ما فيه فرع مختار: نحدد الأقرب (أو الأول) تلقائياً، والعميل يقدر يغيّره
+            if (_picked == null || !sorted.any((b) => b.id == _picked)) {
+              final first = sorted.firstWhere((b) => b.acceptingOrders, orElse: () => sorted.first);
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) _pick(first);
+              });
+            }
             return Column(
               children: [
+                if (located.isNotEmpty)
+                  _BranchesMap(
+                    controller: _mapController,
+                    branches: located,
+                    me: me,
+                    pickedId: _picked,
+                    onReady: () => _mapReady = true,
+                    onPick: _pick,
+                  ),
                 if (_locating)
                   const LinearProgressIndicator(minHeight: 2)
                 else if (me == null)
@@ -115,7 +145,7 @@ class _BranchPickerScreenState extends ConsumerState<BranchPickerScreen> {
                         nearest: me != null && i == 0 && km != null,
                         open: restaurantOpen && b.acceptingOrders,
                         selected: _picked == b.id,
-                        onTap: () => setState(() => _picked = b.id),
+                        onTap: () => _pick(b),
                       );
                     },
                   ),
@@ -138,6 +168,141 @@ class _BranchPickerScreenState extends ConsumerState<BranchPickerScreen> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+// خريطة الفروع: دبوس لكل فرع باسمه (المختار بالعنابي)، ونقطة لموقع العميل
+class _BranchesMap extends StatelessWidget {
+  final MapController controller;
+  final List<Branch> branches;
+  final CachedLatLng? me;
+  final String? pickedId;
+  final VoidCallback onReady;
+  final ValueChanged<Branch> onPick;
+
+  const _BranchesMap({
+    required this.controller,
+    required this.branches,
+    required this.me,
+    required this.pickedId,
+    required this.onReady,
+    required this.onPick,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final points = [for (final b in branches) ll.LatLng(b.lat!, b.lng!)];
+    final height = (MediaQuery.sizeOf(context).height * 0.36).clamp(220.0, 340.0);
+    final single = points.length == 1;
+
+    return Container(
+      height: height,
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+      ),
+      child: FlutterMap(
+        mapController: controller,
+        options: MapOptions(
+          initialCenter: points.first,
+          initialZoom: 14,
+          initialCameraFit: single
+              ? null
+              : CameraFit.bounds(
+                  bounds: LatLngBounds.fromPoints(points),
+                  padding: const EdgeInsets.fromLTRB(50, 70, 50, 30),
+                  maxZoom: 15,
+                ),
+          onMapReady: onReady,
+          interactionOptions: const InteractionOptions(
+            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+          ),
+        ),
+        children: [
+          TileLayer(
+            urlTemplate: MapConfig.tileUrl,
+            userAgentPackageName: MapConfig.userAgentPackageName,
+          ),
+          MarkerLayer(
+            markers: [
+              if (me != null)
+                Marker(
+                  point: ll.LatLng(me!.lat, me!.lng),
+                  width: 22,
+                  height: 22,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2F80ED),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                      boxShadow: const [BoxShadow(color: Color(0x552F80ED), blurRadius: 8, spreadRadius: 3)],
+                    ),
+                  ),
+                ),
+              for (final b in branches)
+                Marker(
+                  point: ll.LatLng(b.lat!, b.lng!),
+                  width: 150,
+                  height: 74,
+                  alignment: Alignment.topCenter,
+                  child: _BranchPin(
+                    name: b.name,
+                    selected: b.id == pickedId,
+                    onTap: () => onPick(b),
+                  ),
+                ),
+            ],
+          ),
+          const RichAttributionWidget(
+            attributions: [TextSourceAttribution('OpenStreetMap contributors')],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BranchPin extends StatelessWidget {
+  final String name;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _BranchPin({required this.name, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.burgundy : AppColors.burgundyDark.withValues(alpha: 0.75);
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+            decoration: BoxDecoration(
+              color: selected ? AppColors.burgundy : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: selected ? AppColors.burgundy : AppColors.gold.withValues(alpha: 0.6)),
+              boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 2))],
+            ),
+            child: Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: selected ? Colors.white : AppColors.textPrimary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Icon(Icons.location_on, size: selected ? 40 : 34, color: color),
+        ],
       ),
     );
   }
@@ -257,8 +422,7 @@ class _BranchCard extends StatelessWidget {
                                 style: TextStyle(
                                     color: AppColors.burgundy,
                                     fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    decoration: TextDecoration.underline)),
+                                    fontWeight: FontWeight.w700)),
                           ),
                       ],
                     ),
