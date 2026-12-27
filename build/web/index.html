@@ -21,7 +21,7 @@
     })();
   </script>
   <meta name="description" content="اطلب أشهى المأكولات">
-  <meta name="theme-color" content="#6A0DAD">
+  <meta name="theme-color" content="#801426">
 
   <!-- PWA -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -31,20 +31,20 @@
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Open Graph للمشاركة على واتساب وتويتر وغيرها -->
-  <meta property="og:title" content="اسم المطعم">
-  <meta property="og:description" content="اطلب أشهى المأكولات بين يديك: برجر، ساندوتشات، كلوب">
+  <meta property="og:title" content="مطاعم تراحيب">
+  <meta property="og:description" content="مطاعم تراحيب — أطباق شعبية سعودية تُطهى على أصولها. اطلب الآن">
   <meta property="og:type" content="website">
   <meta property="og:image" content="/icons/Icon-512.png">
   <meta property="og:image:width" content="1080">
   <meta property="og:image:height" content="1080">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="اسم المطعم">
+  <meta name="twitter:title" content="مطاعم تراحيب">
   <meta name="twitter:description" content="اطلب أشهى المأكولات بين يديك">
   <meta name="twitter:image" content="/icons/Icon-512.png">
 
   <link rel="icon" type="image/png" href="favicon.png"/>
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-  <title>اسم المطعم</title>
+  <title>مطاعم تراحيب</title>
   <link rel="manifest" href="manifest.json" id="pwa-manifest">
 
   <!-- عناوين مستقلة للواجهات (hosts.js من إعداد المطعم وقت البناء، فارغ = عنوان واحد):
@@ -120,9 +120,9 @@
 
   <!-- Fonts preload -->
   <link rel="preload" as="style"
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Pacifico&display=swap">
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
   <link rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Pacifico&display=swap">
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -130,16 +130,16 @@
     /* ألوان شاشة التحميل: تُستبدل بألوان المطعم من settings/theme (لوحة المظهر).
        الافتراضية محايدة، فلا يظهر لون مطعم آخر في أول زيارة قبل وصول الألوان */
     :root {
-      --primary: #BDBDBD;
-      --primary-dark: #9E9E9E;
-      --secondary: #BDBDBD;
-      --secondary-dark: #9E9E9E;
-      --accent: #BDBDBD;
-      --bg: #FAFAFA;
+      --primary: #801426;
+      --primary-dark: #600D1B;
+      --secondary: #600D1B;
+      --secondary-dark: #450913;
+      --accent: #B3A082;
+      --bg: #F8F5EF;
       --card: #FFFFFF;
-      --text2: #616161;
-      --text3: #9E9E9E;
-      --text: #212121;
+      --text2: #6B625C;
+      --text3: #9E958C;
+      --text: #292321;
     }
 
     /* النمط الحديث (مطعم آخر): بلا قلوب ولا حلقات ولا دائرة، الشعار كبيراً على الخلفية
@@ -186,7 +186,7 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      font-family: 'Cairo', 'Segoe UI', sans-serif;
+      font-family: 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
       overflow: hidden;
     }
 
@@ -244,6 +244,27 @@
         color-mix(in srgb, var(--bg) 55%, transparent) 0%,
         color-mix(in srgb, var(--bg) 82%, transparent) 45%,
         color-mix(in srgb, var(--bg) 94%, transparent) 100%);
+    }
+
+    /* ── الباترن التراثي ─────────────────────────────────────────── */
+    .pattern-band {
+      position: fixed;
+      left: 0; right: 0;
+      height: 22px;
+      background: url('/brand/pattern.png') repeat-x center / auto 100%;
+      opacity: 0.75;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .pattern-band.top { top: 0; }
+    .pattern-band.bottom { bottom: 0; }
+    html[data-design="modern"] .pattern-band { display: none; }
+    #loading .brand-wordmark {
+      display: block;
+      height: 34px;
+      width: auto;
+      margin: 0 auto;
+      animation: fadeSlide 0.4s ease 0.3s both;
     }
 
     /* ── Floating background particles ─────────────────────────────── */
@@ -384,21 +405,9 @@
   <div id="splash-collage" aria-hidden="true"></div>
   <div class="collage-scrim" aria-hidden="true"></div>
 
-  <!-- Floating ambient particles -->
-  <div class="bg-particles" aria-hidden="true">
-    <svg viewBox="0 0 24 24" style="left:8%;  bottom:-30px; width:28px; height:28px; fill:var(--primary);fill-opacity:.18; animation-duration:7.0s; animation-delay:0.0s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:20%; bottom:-20px; width:16px; height:16px; fill:var(--secondary);fill-opacity:.15;   animation-duration:10.0s;animation-delay:1.2s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:35%; bottom:-40px; width:36px; height:36px; fill:var(--accent);fill-opacity:.10;   animation-duration:8.5s; animation-delay:2.4s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:52%; bottom:-25px; width:20px; height:20px; fill:var(--primary);fill-opacity:.22; animation-duration:6.5s; animation-delay:0.8s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:65%; bottom:-35px; width:14px; height:14px; fill:var(--secondary);fill-opacity:.18;   animation-duration:9.0s; animation-delay:3.1s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:80%; bottom:-28px; width:30px; height:30px; fill:var(--primary-dark);fill-opacity:.15;   animation-duration:7.5s; animation-delay:1.7s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:12%; bottom:-22px; width:18px; height:18px; fill:var(--accent);fill-opacity:.12;   animation-duration:11.0s;animation-delay:4.2s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:44%; bottom:-32px; width:12px; height:12px; fill:var(--primary);fill-opacity:.25; animation-duration:6.0s; animation-delay:2.8s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:70%; bottom:-44px; width:40px; height:40px; fill:var(--secondary);fill-opacity:.09;   animation-duration:9.5s; animation-delay:0.4s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:90%; bottom:-18px; width:16px; height:16px; fill:var(--primary-dark);fill-opacity:.20;   animation-duration:8.0s; animation-delay:5.5s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:28%; bottom:-38px; width:24px; height:24px; fill:var(--primary);fill-opacity:.14; animation-duration:12.0s;animation-delay:3.7s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-    <svg viewBox="0 0 24 24" style="left:58%; bottom:-24px; width:10px; height:10px; fill:var(--accent);fill-opacity:.18;   animation-duration:5.5s; animation-delay:1.5s"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-  </div>
+  <!-- شريط الباترن التراثي أعلى وأسفل شاشة التحميل -->
+  <div class="pattern-band top" aria-hidden="true"></div>
+  <div class="pattern-band bottom" aria-hidden="true"></div>
 
   <div id="loading">
     <!-- Logo + counter-rotating rings -->
@@ -422,7 +431,7 @@
       <!-- دائرة الشعار: تدرج ألوان المطعم حتى يصل الشعار -->
       <div class="logo-circle" id="logo-circle"></div>
     </div>
-    <p>اسم المطعم</p>
+    <img class="brand-wordmark" src="/brand/wordmark_burgundy.png" alt="مطاعم تراحيب">
     <span class="loading-text">جاري التحميل...</span>
     <div class="modern-bar" aria-hidden="true"><i></i></div>
   </div>
@@ -443,7 +452,7 @@
         var circle = document.getElementById('logo-circle');
         if (!circle) return;
         var img = document.createElement('img');
-        img.alt = 'Restaurant';
+        img.alt = 'مطاعم تراحيب';
         img.src = _cdnSmall(url, 600);
         img.onload = function () {
           circle.innerHTML = '';
@@ -458,6 +467,9 @@
       if (cached) {
         shownFromCache = true;
         showLogo(cached);
+      } else {
+        // شعار الهوية الرسمي إلى أن يُرفع شعار من لوحة الإدارة
+        showLogo('/brand/logo_mark.png');
       }
 
       // Fetch fresh URL in background and update cache for next visit
@@ -468,7 +480,7 @@
           if (url) {
             localStorage.setItem('mlz_logo', url);
             // Only update DOM if we didn't already show the cached logo
-            if (!shownFromCache) showLogo(url);
+            if (!shownFromCache) { shownFromCache = true; showLogo(url); }
           }
         })
         .catch(function () {});

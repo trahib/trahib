@@ -1,40 +1,54 @@
 import 'package:flutter/material.dart';
 import '../models/app_theme_settings.dart';
+import '../theme/brand_palette.dart';
 
 // ألوان قابلة للتغيير من لوحة تحكم الأدمن (المظهر) — راجع AppThemeSettings/AppThemeService.
 // القيم الافتراضية هنا تُستخدم قبل وصول الإعدادات من Firestore ولا تُعتبر ثوابت نهائية.
 class AppColors {
-  // Primary Colors - ألوان المطعم (قابلة للتخصيص)
-  static Color purple = const Color(0xFF6A0DAD);
-  static Color purpleLight = const Color(0xFF9C4DCA);
-  static Color purpleDark = const Color(0xFF4A0080);
+  // ── هوية مطاعم تراحيب (القيم الافتراضية في BrandPalette) ─────────────────
+  // الأسماء purple/manjawi تاريخية ومستخدمة في كل الشاشات، وهي الآن:
+  //   purple  = اللون الأساسي (العنابي)   manjawi = الثانوي (العنابي الداكن)
+  static Color purple = const Color(BrandPalette.burgundy);
+  static Color purpleLight = const Color(0xFFA34452);
+  static Color purpleDark = const Color(BrandPalette.burgundyDark);
 
-  static Color manjawi = const Color(0xFF800040); // المنجاوي
-  static Color manjawiLight = const Color(0xFFB0005A);
-  static Color manjawiDark = const Color(0xFF560028);
+  static Color manjawi = const Color(BrandPalette.burgundyDark);
+  static Color manjawiLight = const Color(0xFF8A4450);
+  static Color manjawiDark = const Color(0xFF450913);
+
+  // الذهبي الرملي: الحدود والزخارف والتفاصيل — لا يُستخدم كلون نص على خلفية فاتحة
+  static Color gold = const Color(BrandPalette.gold);
+  static Color goldLight = const Color(0xFFD1C4AE);
+  static Color goldDark = const Color(0xFF8C7A5E);
+  // لمسة ذهبية خفيفة جداً لخلفيات الشارات والبطاقات المميزة
+  static Color goldSoft = const Color(0xFFF1ECE3);
+
+  // أسماء صريحة للكود الجديد
+  static Color get burgundy => purple;
+  static Color get burgundyDark => purpleDark;
 
   static const Color red = Color(0xFFCC1100);
   static const Color redLight = Color(0xFFFF4433);
   static const Color redDark = Color(0xFF8B0000);
 
   // Background Colors (قابلة للتخصيص) — عائلة بيج دافئة موحّدة افتراضياً
-  static Color background = const Color(0xFFF5EEDC);
-  static Color surface = const Color(0xFFFFFFFF);
-  static Color surfaceLight = const Color(0xFFF8F4EC);
+  static Color background = const Color(BrandPalette.ivory);
+  static Color surface = const Color(BrandPalette.white);
+  static Color surfaceLight = const Color(0xFFFCFAF7);
   static Color cardBackground = const Color(0xFFFFFFFF);
 
   // خلفية وحدود مربعات الكتابة — قابلة للتخصيص المباشر من لوحة المظهر، لا
   // تُشتق من لون الخلفية تلقائياً كما كان معمولاً به سابقاً
-  static Color inputField = const Color(0xFFF5F0E6);
-  static Color inputFieldBorder = const Color(0xFFE8E0D0);
+  static Color inputField = const Color(BrandPalette.inputField);
+  static Color inputFieldBorder = const Color(0xFFE5DCCD);
 
   // لون الفواصل — مشتق دائماً من surfaceLight
   static Color get divider => surfaceLight;
 
   // Text Colors (قابلة للتخصيص)
-  static Color textPrimary = const Color(0xFF1A0030);
-  static Color textSecondary = const Color(0xFF5B4A75);
-  static Color textHint = const Color(0xFF9B8BAD);
+  static Color textPrimary = const Color(BrandPalette.ink);
+  static Color textSecondary = const Color(0xFF6B625C);
+  static Color textHint = const Color(0xFF9E958C);
 
   // Status Colors
   static const Color success = Color(0xFF4CAF50);
@@ -45,7 +59,7 @@ class AppColors {
   // Order Status Colors
   static const Color statusPending = Color(0xFFFF9800);
   static const Color statusConfirmed = Color(0xFF2196F3);
-  static const Color statusPreparing = Color(0xFF9C4DCA);
+  static const Color statusPreparing = Color(0xFF8C6A3F);
   static const Color statusReady = Color(0xFF4CAF50);
   static const Color statusOutForDelivery = Color(0xFF00838F);
   static const Color statusDelivered = Color(0xFF1B5E20);
@@ -79,6 +93,11 @@ class AppColors {
     manjawi = Color(settings.secondaryColor);
     manjawiLight = Color.lerp(manjawi, Colors.white, 0.28)!;
     manjawiDark = Color.lerp(manjawi, Colors.black, 0.28)!;
+
+    gold = Color(settings.accentColor);
+    goldLight = Color.lerp(gold, Colors.white, 0.4)!;
+    goldDark = Color.lerp(gold, Colors.black, 0.22)!;
+    goldSoft = Color.lerp(gold, Colors.white, 0.82)!;
 
     background = Color(settings.backgroundColor);
     cardBackground = Color(settings.cardColor);

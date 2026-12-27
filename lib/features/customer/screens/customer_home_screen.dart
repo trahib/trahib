@@ -34,6 +34,7 @@ import '../widgets/menu_item_card.dart';
 import '../widgets/popup_ad_dialog.dart';
 import 'combo_detail_sheet.dart';
 import '../../../core/theme/k_design.dart';
+import '../../../shared/widgets/brand.dart';
 
 class CustomerHomeScreen extends ConsumerStatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -452,22 +453,30 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
             },
           ),
         ),
+        titleSpacing: 12,
         title: Row(
           children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: isOpen
-                    ? AppColors.success
-                    : AppColors.error,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Column(
+            const BrandMark(size: 40),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const BrandWordmark(height: 19),
+                const SizedBox(height: 4),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: isOpen ? AppColors.success : AppColors.error,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 5),
                 Text(
                   settings.maintenanceMode
                       ? (isOpen ? 'وضع الصيانة · طلبك مفتوح' : 'تحت الصيانة والتحديث')
@@ -476,19 +485,22 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     color: isOpen
                         ? AppColors.success
                         : AppColors.error,
-                    fontSize: 12,
+                    fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                if (!settings.maintenanceMode) Text(
-                  isOpen ? 'يغلق ${settings.closeTimeLabel}' : 'يفتح ${settings.openTimeLabel}',
-                  style: TextStyle(
-                    color: AppColors.textHint,
-                    fontSize: 10,
+                if (!settings.maintenanceMode)
+                  Flexible(
+                    child: Text(
+                      isOpen ? ' · يغلق ${settings.closeTimeLabel}' : ' · يفتح ${settings.openTimeLabel}',
+                      style: TextStyle(color: AppColors.textHint, fontSize: 11),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                  overflow: TextOverflow.ellipsis,
+                  ],
                 ),
               ],
+            ),
             ),
           ],
         ),
@@ -652,6 +664,9 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               const SliverToBoxAdapter(child: _EmptyState()),
           ],
 
+          if (!isInitialLoading && searchQuery.isEmpty)
+            const SliverToBoxAdapter(child: BrandFooter()),
+
           const SliverToBoxAdapter(child: SizedBox(height: 120)),
         ],
       ),
@@ -764,13 +779,28 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
                     ),
                   ],
                 )
-              : Text(
-                  cat.name,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                  ),
+              : Row(
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: AppColors.gold,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        cat.name,
+                        style: TextStyle(
+                          color: AppColors.burgundy,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
         ),
       ),
@@ -1638,8 +1668,14 @@ class _PromoCarouselState extends State<_PromoCarousel> {
         height: height,
         decoration: BoxDecoration(gradient: AppColors.heroGradient),
         child: const Center(
-          child: Icon(Icons.restaurant, color: Colors.white, size: 72),
+          child: BrandWordmark(height: 44, tone: WordmarkTone.gold),
         ),
+      );
+
+  // لا بانرات عروض ولا صورة غلاف: بانر الهوية الرسمي
+  Widget _brandHero() => const Padding(
+        padding: EdgeInsets.fromLTRB(16, 14, 16, 4),
+        child: BrandHero(),
       );
 
   @override
@@ -1648,7 +1684,7 @@ class _PromoCarouselState extends State<_PromoCarousel> {
     if (!d.modern) return _content(widget.screenWidth, false, d);
     // النمط الحديث: البانر بهوامش جانبية وزوايا مستديرة كبيرة، بدل الامتداد لعرض الشاشة
     final inner = widget.screenWidth - 32;
-    if (widget.banners.isEmpty && widget.fallbackImageUrl == null) return const SizedBox.shrink();
+    if (widget.banners.isEmpty && widget.fallbackImageUrl == null) return _brandHero();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
       child: ClipRRect(
@@ -1667,7 +1703,7 @@ class _PromoCarouselState extends State<_PromoCarousel> {
 
     // لا بانرات نشطة — نعود لسلوك الغلاف الثابت القديم كـ fallback
     if (widget.banners.isEmpty) {
-      if (widget.fallbackImageUrl == null) return const SizedBox.shrink();
+      if (widget.fallbackImageUrl == null) return _brandHero();
       return Image.network(
         CloudinaryService.optimized(widget.fallbackImageUrl, width: imageSize),
         width: width,

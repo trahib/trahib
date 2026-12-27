@@ -25,6 +25,8 @@ class AppTheme {
     final appTextTheme = appFontTextTheme(settings.fontFamily, textTheme);
 
     final cardRadius = settings.cardStyle == CardStyle.rounded ? 16.0 : 4.0;
+    // حدود ذهبية رملية خفيفة: هوية تراحيب في التفاصيل دون منافسة المحتوى
+    final goldLine = AppColors.gold.withValues(alpha: 0.28);
     final fieldRadius = settings.cardStyle == CardStyle.rounded ? 12.0 : 4.0;
 
     return ThemeData(
@@ -33,7 +35,8 @@ class AppTheme {
       colorScheme: ColorScheme.light(
         primary: AppColors.purple,
         secondary: AppColors.manjawi,
-        tertiary: AppColors.red,
+        tertiary: AppColors.gold,
+        onTertiary: AppColors.textPrimary,
         surface: AppColors.surface,
         error: AppColors.error,
         onPrimary: Colors.white,
@@ -59,7 +62,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(cardRadius),
-          side: BorderSide(color: AppColors.surfaceLight, width: 1),
+          side: BorderSide(color: goldLine, width: 1),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -72,10 +75,16 @@ class AppTheme {
           textStyle: appFont(settings.fontFamily, fontWeight: FontWeight.w600, fontSize: 16),
         ),
       ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: AppColors.purple,
+          textStyle: appFont(settings.fontFamily, fontWeight: FontWeight.w600),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.purple,
-          side: BorderSide(color: AppColors.purple),
+          side: BorderSide(color: AppColors.gold, width: 1.2),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(fieldRadius)),
         ),
@@ -105,20 +114,35 @@ class AppTheme {
         suffixIconColor: AppColors.textSecondary,
       ),
       dividerTheme: DividerThemeData(
-        color: AppColors.surfaceLight,
+        color: goldLine,
         thickness: 1,
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: AppColors.surfaceLight,
+        backgroundColor: AppColors.surface,
         selectedColor: AppColors.purple,
+        side: BorderSide(color: goldLine),
         labelStyle: TextStyle(color: AppColors.textPrimary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.surface,
-        contentTextStyle: TextStyle(color: AppColors.textPrimary),
+        backgroundColor: AppColors.textPrimary,
+        contentTextStyle: TextStyle(color: AppColors.surface),
+        actionTextColor: AppColors.goldLight,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         behavior: SnackBarBehavior.floating,
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        dragHandleColor: AppColors.goldLight,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: AppColors.purple,
+        linearTrackColor: AppColors.goldSoft,
+        circularTrackColor: AppColors.goldSoft,
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
@@ -137,6 +161,7 @@ class AppTheme {
         labelColor: AppColors.purple,
         unselectedLabelColor: AppColors.textHint,
         indicatorColor: AppColors.purple,
+        dividerColor: goldLine,
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.purple,
@@ -150,7 +175,7 @@ class AppTheme {
         trackColor: WidgetStateProperty.resolveWith((states) =>
             states.contains(WidgetState.selected)
                 ? AppColors.purpleLight.withValues(alpha: 0.5)
-                : AppColors.surfaceLight),
+                : AppColors.goldSoft),
       ),
     );
   }

@@ -42,11 +42,21 @@ class EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 64, color: AppColors.textHint),
-          const SizedBox(height: 16),
+          // أيقونة داخل دائرة ذهبية فاتحة بحد ذهبي (هوية مطاعم تراحيب)
+          Container(
+            width: 112,
+            height: 112,
+            decoration: BoxDecoration(
+              color: AppColors.goldSoft,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.gold.withValues(alpha: 0.5), width: 1.2),
+            ),
+            child: Icon(icon, size: 50, color: AppColors.burgundy),
+          ),
+          const SizedBox(height: 20),
           Text(
             message,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16, height: 1.6),
             textAlign: TextAlign.center,
           ),
           if (actionLabel != null && onAction != null) ...[

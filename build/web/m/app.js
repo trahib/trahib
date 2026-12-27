@@ -50,12 +50,14 @@ var FONT_MAP = {
 function loadTheme() {
   return db.doc('settings/theme').get().then(function(doc) {
     var d = doc.exists ? doc.data() : {};
-    var primary   = argbToHex(d.primaryColor)    || '#6A0DAD';
-    var secondary = argbToHex(d.secondaryColor)  || '#800040';
-    var bg        = argbToHex(d.backgroundColor) || '#F5EEDC';
+    // الافتراضي: رموز هوية مطاعم تراحيب (BrandPalette في التطبيق)
+    var primary   = argbToHex(d.primaryColor)    || '#801426';
+    var secondary = argbToHex(d.secondaryColor)  || '#600D1B';
+    var accent    = argbToHex(d.accentColor)     || '#B3A082';
+    var bg        = argbToHex(d.backgroundColor) || '#F8F5EF';
     var card      = argbToHex(d.cardColor)        || '#FFFFFF';
-    var textCol   = argbToHex(d.textColor)        || '#1A0030';
-    var font      = d.fontFamily || 'Cairo';
+    var textCol   = argbToHex(d.textColor)        || '#292321';
+    var font      = d.fontFamily || 'IBM Plex Sans Arabic';
 
     var r = document.documentElement;
     r.style.setProperty('--primary',  primary);
@@ -67,7 +69,8 @@ function loadTheme() {
     r.style.setProperty('--text3',    hexAlpha(textCol, .35));
     r.style.setProperty('--p10',      hexAlpha(primary, .1));
     r.style.setProperty('--p20',      hexAlpha(primary, .2));
-    r.style.setProperty('--border',   hexAlpha(primary, .15));
+    r.style.setProperty('--gold',     accent);
+    r.style.setProperty('--border',   hexAlpha(accent, .35));
     r.style.setProperty('--shadow-p', '0 6px 24px '+hexAlpha(primary,.25));
     r.style.setProperty('--font',     "'"+font+"', sans-serif");
 
@@ -76,7 +79,9 @@ function loadTheme() {
     var gfName = FONT_MAP[font] || font.replace(/ /g,'+');
     var lk = document.createElement('link');
     lk.id='gfont-link'; lk.rel='stylesheet';
-    lk.href='https://fonts.googleapis.com/css2?family='+gfName+':wght@400;600;700;800;900&display=swap';
+    // IBM Plex Sans Arabic أثقل وزن فيه 700، وطلب وزن غير موجود يرفضه Google Fonts
+    var weights = gfName === 'IBM+Plex+Sans+Arabic' ? '400;500;600;700' : '400;600;700;800;900';
+    lk.href='https://fonts.googleapis.com/css2?family='+gfName+':wght@'+weights+'&display=swap';
     document.head.appendChild(lk);
   }).catch(function(){});
 }

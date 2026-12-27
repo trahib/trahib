@@ -6,6 +6,7 @@ import '../../../core/models/order_model.dart';
 import '../../../core/providers/order_type_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/theme/k_design.dart';
+import '../../../shared/widgets/brand.dart';
 import '../../../shared/widgets/install_app_button.dart';
 
 class OrderTypeScreen extends ConsumerWidget {
@@ -26,7 +27,12 @@ class OrderTypeScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: SafeArea(
+      body: Stack(
+        children: [
+          // الباترن التراثي على حافتي الشاشة فقط، بعيداً عن المحتوى
+          const Positioned(top: 0, left: 0, right: 0, child: HeritagePattern(height: 14, opacity: 0.7)),
+          const Positioned(bottom: 0, left: 0, right: 0, child: HeritagePattern(height: 14, opacity: 0.7)),
+          SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
@@ -35,30 +41,16 @@ class OrderTypeScreen extends ConsumerWidget {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // الشعار
-                  // contain: الشعار العريض (مثل مطعم آخر) يظهر كاملاً، والمربع يبقى 100×100
-                  if (logoUrl != null)
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 280, maxHeight: 100),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(20),
-                        child: Image.network(
-                          logoUrl,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => _LogoFallback(),
-                        ),
-                      ),
-                    )
-                  else
-                    _LogoFallback(),
-                  const SizedBox(height: 28),
+                  // الشعار الرسمي (أو المرفوع من شاشة المظهر) بنسبه الأصلية
+                  BrandLogo(height: 168, networkUrl: logoUrl),
+                  const BrandDivider(padding: EdgeInsets.fromLTRB(48, 18, 48, 18)),
 
                   Text(
                     'اختر نوع الطلب',
                     style: TextStyle(
-                      color: AppColors.textPrimary,
+                      color: AppColors.burgundy,
                       fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -100,21 +92,8 @@ class OrderTypeScreen extends ConsumerWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _LogoFallback extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 100,
-      height: 100,
-      decoration: BoxDecoration(
-        color: AppColors.purple.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(20),
+        ],
       ),
-      child: Icon(Icons.restaurant, color: AppColors.purple, size: 48),
     );
   }
 }
@@ -163,9 +142,9 @@ class _TypeCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: enabled
-                        ? AppColors.purple.withValues(alpha: 0.2)
-                        : AppColors.surfaceLight,
-                    width: 1.5,
+                        ? AppColors.gold.withValues(alpha: 0.55)
+                        : AppColors.gold.withValues(alpha: 0.2),
+                    width: 1.2,
                   ),
                 ),
                 child: Row(
@@ -176,9 +155,7 @@ class _TypeCard extends StatelessWidget {
                       decoration: d.modern
                           ? BoxDecoration(color: d.fill, borderRadius: BorderRadius.circular(16))
                           : BoxDecoration(
-                        color: enabled
-                            ? AppColors.purple.withValues(alpha: 0.1)
-                            : AppColors.surfaceLight,
+                        color: enabled ? AppColors.goldSoft : AppColors.surfaceLight,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
@@ -237,11 +214,11 @@ class _TypeCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: Colors.red,
+                color: AppColors.burgundy,
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.red.withValues(alpha: 0.4),
+                    color: AppColors.burgundy.withValues(alpha: 0.35),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),

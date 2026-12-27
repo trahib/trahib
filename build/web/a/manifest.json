@@ -1,13 +1,13 @@
 {
-    "name": "إدارة المطعم",
-    "short_name": "إدارة المطعم",
+    "name": "إدارة مطاعم تراحيب",
+    "short_name": "إدارة تراحيب",
     "id": "/a/",
     "start_url": "/#/staff-login",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#6A0DAD",
-    "theme_color": "#6A0DAD",
-    "description": "لوحة تحكم إدارة المطعم",
+    "background_color": "#600D1B",
+    "theme_color": "#600D1B",
+    "description": "لوحة تحكم مطاعم تراحيب",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,8 +1,8 @@
 {
   "TENANT": "main",
-  "BRAND_NAME": "Restaurant",
-  "BRAND_NAME_AR": "اسم المطعم",
-  "BRAND_TAGLINE": "اسم المطعم",
+  "BRAND_NAME": "مطاعم تراحيب",
+  "BRAND_NAME_AR": "مطاعم تراحيب",
+  "BRAND_TAGLINE": "مطاعم تراحيب",
   "CITY": "المدينة",
   "SHARE_IMAGE_URL": "",
   "FIREBASE_API_KEY": "AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY",

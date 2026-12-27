@@ -11,7 +11,7 @@ import '../../../core/services/auth_service.dart';
 import '../../../core/services/authentica_service.dart';
 import '../../../shared/utils/kitchen_redirect.dart';
 import '../../../shared/widgets/app_button.dart';
-import '../../../shared/widgets/gradient_container.dart';
+import '../../../shared/widgets/brand.dart';
 import '../widgets/otp_verify_sheet.dart';
 import '../../../shared/widgets/install_app_button.dart';
 
@@ -106,22 +106,18 @@ class _StaffLoginScreenState extends ConsumerState<StaffLoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: GradientContainer(
-                    borderRadius: 20,
-                    padding: const EdgeInsets.all(20),
-                    child: Icon(
-                      Icons.admin_panel_settings,
-                      size: 48,
-                      color: Colors.white,
-                    ),
-                  ).animate().scale(duration: 500.ms, curve: Curves.elasticOut),
-                ),
-                const SizedBox(height: 32),
+                const Center(child: BrandLogo(height: 130))
+                    .animate()
+                    .fadeIn(duration: 400.ms)
+                    .scale(begin: const Offset(0.94, 0.94), curve: Curves.easeOut),
+                const BrandDivider(padding: EdgeInsets.fromLTRB(32, 20, 32, 24)),
 
                 Text(
                   'دخول فريق العمل',
-                  style: Theme.of(context).textTheme.headlineMedium,
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineMedium
+                      ?.copyWith(color: AppColors.burgundy, fontWeight: FontWeight.w700),
                 ).animate().fadeIn(),
 
                 const SizedBox(height: 8),

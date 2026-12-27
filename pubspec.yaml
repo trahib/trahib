@@ -63,6 +63,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icon/
+    # ملفات الهوية البصرية الرسمية لمطاعم تراحيب (راجع lib/core/theme/brand_palette.dart)
+    - assets/brand/
 
 # يولّد أيقونة التطبيق لأندرويد من شعار المطعم الفعلي (assets/icon/icon.png)
 # — الشعار يحتوي خلفية بنفسجية مصمتة بالفعل فلا حاجة لأيقونة adaptive منفصلة.

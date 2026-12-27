@@ -1,12 +1,12 @@
 {
-    "name": "اسم المطعم",
-    "short_name": "Restaurant",
+    "name": "مطاعم تراحيب",
+    "short_name": "تراحيب",
     "id": "/",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#6A0DAD",
-    "theme_color": "#6A0DAD",
-    "description": "اطلب أشهى المأكولات بين يديك - برجر، ساندوتشات، كلوب",
+    "background_color": "#F8F5EF",
+    "theme_color": "#801426",
+    "description": "مطاعم تراحيب: أطباق شعبية سعودية تُطهى على أصولها",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

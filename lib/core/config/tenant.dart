@@ -3,7 +3,7 @@
 abstract class Tenant {
   static const String id = String.fromEnvironment('TENANT', defaultValue: 'main');
 
-  static const String brandName = String.fromEnvironment('BRAND_NAME', defaultValue: 'Restaurant');
+  static const String brandName = String.fromEnvironment('BRAND_NAME', defaultValue: 'مطاعم تراحيب');
 
   static const String firebaseApiKey =
       String.fromEnvironment('FIREBASE_API_KEY', defaultValue: 'AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY');

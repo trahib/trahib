@@ -14,7 +14,8 @@
   })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>مطبخ المطعم</title>
+<title>مطبخ مطاعم تراحيب</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <link rel="icon" href="icons/Icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/Icon-192.png">
@@ -31,24 +32,28 @@
     });
   })();
 </script>
-<meta name="theme-color" content="#6A0DAD">
+<meta name="theme-color" content="#801426">
 <style>
   :root {
-    --purple: #6A0DAD;
-    --purple-light: #9C4DCA;
+    /* رموز هوية مطاعم تراحيب (تُستبدل بألوان لوحة المظهر عبر theme-boot.js) */
+    --purple: #801426;
+    --purple-light: #A34452;
+    --gold: #B3A082;
+    --gold-soft: #F1ECE3;
+    --gold-line: rgba(179,160,130,.35);
     --purple-soft: color-mix(in srgb, var(--purple) 12%, transparent);
-    --bg: #F5EEDC;
+    --bg: #F8F5EF;
     --surface: #FFFFFF;
-    --surface-light: #F8F4EC;
-    --text-primary: #1A0030;
-    --text-secondary: #5B4A75;
-    --text-hint: #9B8BAD;
+    --surface-light: #FCFAF7;
+    --text-primary: #292321;
+    --text-secondary: #6B625C;
+    --text-hint: #9E958C;
     --success: #4CAF50;
     --warning: #FF9800;
     --error: #F44336;
     --st-pending: #FF9800;
     --st-confirmed: #2196F3;
-    --st-preparing: #9C4DCA;
+    --st-preparing: #8C6A3F;
     --st-ready: #4CAF50;
     --st-delivery: #00838F;
     --st-delivered: #1B5E20;
@@ -56,7 +61,7 @@
   * { box-sizing: border-box; }
   html, body {
     margin: 0; padding: 0; background: var(--bg); color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    font-family: "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
   button { font-family: inherit; }
@@ -209,7 +214,7 @@
   }
   .item-name { font-size: 16.5px; font-weight: 700; }
   .item-opts { font-size: 13.5px; color: var(--text-hint); padding-right: 2px; margin-top: 3px; }
-  .item-note { font-size: 13px; color: #7c4dff; background: rgba(124,77,255,0.08); border-radius: 6px; padding: 3px 7px; margin-top: 5px; display: inline-block; }
+  .item-note { font-size: 13px; color: var(--purple); background: var(--gold-soft); border-radius: 6px; padding: 3px 7px; margin-top: 5px; display: inline-block; }
   .waiting-call {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 14px 12px;
   }
@@ -408,7 +413,7 @@
   }
   .order-total { margin-inline-start: auto; font-weight: bold; font-size: 15px; color: var(--purple); white-space: nowrap; }
   .fold-icon { font-size: 13px; color: var(--text-secondary); }
-  .item-opt-group { font-size: 13px; font-weight: 700; color: var(--purple, #6A0DAD); margin-top: 7px; }
+  .item-opt-group { font-size: 13px; font-weight: 700; color: var(--purple, #801426); margin-top: 7px; }
 </style>
 <!-- ألوان المطعم قبل أول رسم (راجع web/theme-boot.js) -->
 <script src="/theme-boot.js"></script>
