@@ -6,17 +6,17 @@ abstract class Tenant {
   static const String brandName = String.fromEnvironment('BRAND_NAME', defaultValue: 'Restaurant');
 
   static const String firebaseApiKey =
-      String.fromEnvironment('FIREBASE_API_KEY', defaultValue: 'YOUR_FIREBASE_WEB_API_KEY');
+      String.fromEnvironment('FIREBASE_API_KEY', defaultValue: 'AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY');
   static const String firebaseAppId =
-      String.fromEnvironment('FIREBASE_APP_ID', defaultValue: 'YOUR_FIREBASE_APP_ID');
+      String.fromEnvironment('FIREBASE_APP_ID', defaultValue: '1:951728616293:web:c60dc7b781260e3b81a78c');
   static const String firebaseSenderId =
-      String.fromEnvironment('FIREBASE_SENDER_ID', defaultValue: 'YOUR_SENDER_ID');
+      String.fromEnvironment('FIREBASE_SENDER_ID', defaultValue: '951728616293');
   static const String firebaseProjectId =
-      String.fromEnvironment('FIREBASE_PROJECT_ID', defaultValue: 'your-firebase-project');
+      String.fromEnvironment('FIREBASE_PROJECT_ID', defaultValue: 'trahib-d7ba5');
   static const String firebaseAuthDomain =
-      String.fromEnvironment('FIREBASE_AUTH_DOMAIN', defaultValue: 'your-firebase-project.firebaseapp.com');
+      String.fromEnvironment('FIREBASE_AUTH_DOMAIN', defaultValue: 'trahib-d7ba5.firebaseapp.com');
   static const String firebaseStorageBucket =
-      String.fromEnvironment('FIREBASE_STORAGE_BUCKET', defaultValue: 'your-firebase-project.firebasestorage.app');
+      String.fromEnvironment('FIREBASE_STORAGE_BUCKET', defaultValue: 'trahib-d7ba5.firebasestorage.app');
 
   static const String imageWorkerUrl =
       String.fromEnvironment('IMAGE_WORKER_URL', defaultValue: 'https://YOUR-IMAGE-WORKER.workers.dev');

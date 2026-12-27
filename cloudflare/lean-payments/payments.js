@@ -21,7 +21,7 @@ export const isOnlineMethod = (method) => Object.hasOwn(ONLINE_METHODS, method);
 //
 // الحقيقي ("live"): لمشروع مسمّى هنا وحده، فلا يعمل على التجريبي ولا على مطعم لم يُفعَّل بعد.
 // تفعيله بمتغير ONLINE_PAYMENTS في wrangler.toml، ولا يوضع قبل المرحلة 4
-const LIVE_PROJECTS = ["your-firebase-project"];
+const LIVE_PROJECTS = ["trahib-d7ba5"];
 
 export const onlinePaymentsMode = (env) => {
   const project = env.FIREBASE_PROJECT_ID || "";

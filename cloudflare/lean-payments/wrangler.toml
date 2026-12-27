@@ -12,7 +12,7 @@ id = "YOUR_KV_NAMESPACE_ID"
 crons = ["* * * * *"]
 
 [vars]
-FIREBASE_PROJECT_ID = "your-firebase-project"
+FIREBASE_PROJECT_ID = "trahib-d7ba5"
 # الدفع الإلكتروني الحقيقي. الإيقاف الفوري من الإدارة (مفتاح «الدفع بمدى وApple Pay»)،
 # والإيقاف الكامل بحذف هذا السطر
 ONLINE_PAYMENTS = "live"

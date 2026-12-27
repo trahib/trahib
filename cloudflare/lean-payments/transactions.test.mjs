@@ -3,14 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { processTransactions, viewOf } from "./transactions.js";
 
-const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "your-firebase-project-staging", MOYASAR_SECRET_KEY: "sk_test_" + "x".repeat(8) };
+const env = { ONLINE_PAYMENTS: "test", FIREBASE_PROJECT_ID: "trahib-d7ba5-staging", MOYASAR_SECRET_KEY: "sk_test_" + "x".repeat(8) };
 const ADMIN = { role: "admin", name: "سعد", permissions: { orders: true } };
 const NOW = new Date("2026-12-22T20:00:00Z");
 
 const pay = (id, at, extra = {}) => ({
   id, status: "paid", amount: 2500, fee: 45, refunded: 0, created_at: at, updated_at: at, description: "Restaurant",
   ip: "1.2.3.4", callback_url: "https://x",
-  metadata: { project: "your-firebase-project-staging", checkout_id: "c-" + id },
+  metadata: { project: "trahib-d7ba5-staging", checkout_id: "c-" + id },
   source: { type: "applepay", company: "mada", name: "حامل البطاقة", number: "XXXX-XXXX-XXXX-3024", token: "tok_secret",
     gateway_id: "moyasar_ap_1", reference_number: "635523172290", authorization_code: "123456", response_code: "00",
     message: "APPROVED", issuer_name: "BARQ", issuer_country: "SA", issuer_card_type: "debit", issuer_card_category: "classic" },

@@ -2,12 +2,12 @@
 
 // ─── Firebase ─────────────────────────────────────────────────────────────────
 firebase.initializeApp({
-  apiKey: 'YOUR_FIREBASE_WEB_API_KEY',
-  appId: 'YOUR_FIREBASE_APP_ID',
-  messagingSenderId: 'YOUR_SENDER_ID',
-  projectId: 'your-firebase-project',
-  authDomain: 'your-firebase-project.firebaseapp.com',
-  storageBucket: 'your-firebase-project.firebasestorage.app',
+  apiKey: 'AIzaSyCrDFWhkuLxz1wf6VDJk8DsCx8ExDt7UdY',
+  appId: '1:951728616293:web:c60dc7b781260e3b81a78c',
+  messagingSenderId: '951728616293',
+  projectId: 'trahib-d7ba5',
+  authDomain: 'trahib-d7ba5.firebaseapp.com',
+  storageBucket: 'trahib-d7ba5.firebasestorage.app',
 });
 var db = firebase.firestore();
 
