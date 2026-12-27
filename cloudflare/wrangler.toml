@@ -10,3 +10,5 @@ CLOUDINARY_CLOUD_NAME = "vwun0tmi"
 #   npx wrangler secret put CLOUDINARY_API_KEY
 #   npx wrangler secret put CLOUDINARY_API_SECRET
 # (أو تلقائياً من GitHub Actions، راجع .github/workflows/deploy-cloudflare-worker.yml)
+# مطاعم تراحيب: الأسرار مضبوطة في GitHub (CLOUDINARY_API_KEY/SECRET و CLOUDFLARE_*)،
+# فيُنشر الخادم تلقائياً عند أي تعديل في مجلد cloudflare/
