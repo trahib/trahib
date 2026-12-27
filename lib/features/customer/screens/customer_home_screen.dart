@@ -431,7 +431,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
     final screenWidth = MediaQuery.of(context).size.width;
     final coverImageUrl = coverUrl ?? logoUrl;
 
-    return Scaffold(
+    return BrandWidthFrame(child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: KDesign.of(context).modern ? AppColors.background : AppColors.surface,
@@ -685,7 +685,7 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
         onProfileTap: () => context.push('/profile'),
         onCartTap: () => context.push('/cart'),
       ),
-    );
+    ));
   }
 
   // بنية العرض المشتركة بين وضع البحث ووضع الفئات: قائمة أو شبكة أو كروت أفقية حسب إعداد الأدمن

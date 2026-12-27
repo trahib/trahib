@@ -13,6 +13,7 @@ import '../../../shared/widgets/loading_widget.dart';
 import '../../auth/widgets/guest_checkout_sheet.dart';
 import '../providers/orders_provider.dart';
 import '../utils/order_to_cart.dart';
+import '../../../shared/widgets/brand.dart';
 
 // سجل طلبات العميل بالكامل — مع إمكانية تكرار أي طلب سابق بضغطة واحدة
 class OrderHistoryScreen extends ConsumerWidget {
@@ -23,7 +24,7 @@ class OrderHistoryScreen extends ConsumerWidget {
     final ordersAsync = ref.watch(customerOrdersStreamProvider);
     final user = ref.watch(authProvider);
 
-    return Scaffold(
+    return BrandWidthFrame(child: Scaffold(
       appBar: AppBar(
         title: const Text('طلباتي'),
         leading: IconButton(
@@ -63,7 +64,7 @@ class OrderHistoryScreen extends ConsumerWidget {
                 ),
               ),
       ),
-    );
+    ));
   }
 }
 

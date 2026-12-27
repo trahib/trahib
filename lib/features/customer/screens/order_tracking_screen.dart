@@ -23,6 +23,7 @@ import '../providers/orders_provider.dart';
 import '../utils/order_to_cart.dart';
 import '../../../core/services/order_service.dart';
 import '../../game/play_banner.dart';
+import '../../../shared/widgets/brand.dart';
 
 class OrderTrackingScreen extends ConsumerWidget {
   final String orderId;
@@ -32,7 +33,7 @@ class OrderTrackingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final orderAsync = ref.watch(trackOrderProvider(orderId));
 
-    return Scaffold(
+    return BrandWidthFrame(child: Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.trackOrder),
         leading: IconButton(
@@ -57,7 +58,7 @@ class OrderTrackingScreen extends ConsumerWidget {
               )
             : _OrderTrackingContent(order: order),
       ),
-    );
+    ));
   }
 }
 

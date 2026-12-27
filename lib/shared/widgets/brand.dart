@@ -37,6 +37,40 @@ class BrandMark extends StatelessWidget {
       Image.asset(BrandAssets.mark, width: size, height: size, fit: BoxFit.contain);
 }
 
+/// إطار عرض صفحات العميل على الشاشات الواسعة: يحصر المحتوى في عرض مريح
+/// بحدين ذهبيين رفيعين، ويُبلغ ما بداخله بالعرض الجديد (MediaQuery) فتُحسب
+/// الأعمدة والصور على العرض الفعلي. على الجوال يمرّ المحتوى كما هو.
+class BrandWidthFrame extends StatelessWidget {
+  final Widget child;
+  final double maxWidth;
+  const BrandWidthFrame({super.key, required this.child, this.maxWidth = 1080});
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    if (mq.size.width <= maxWidth + 48) return child;
+    return ColoredBox(
+      color: AppColors.goldSoft,
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.symmetric(
+              vertical: BorderSide(color: AppColors.gold.withValues(alpha: 0.3)),
+            ),
+          ),
+          child: SizedBox(
+            width: maxWidth,
+            child: MediaQuery(
+              data: mq.copyWith(size: Size(maxWidth, mq.size.height)),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 enum WordmarkTone {
   /// للخلفيات الفاتحة
   burgundy,

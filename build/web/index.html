@@ -366,6 +366,7 @@
       display: block;
     }
     .logo-circle.wide img { padding: 14%; }
+    .logo-circle.brand img { padding: 9%; }
 
     #loading p {
       color: var(--text2);
@@ -458,6 +459,7 @@
           circle.innerHTML = '';
           circle.classList.add('has-logo');
           if (img.naturalWidth > img.naturalHeight * 1.15) circle.classList.add('wide');
+          circle.classList.toggle('brand', url.indexOf('/brand/') === 0);
           circle.appendChild(img);
         };
       }
