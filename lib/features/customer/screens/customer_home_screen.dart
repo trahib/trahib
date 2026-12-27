@@ -461,8 +461,10 @@ class _CustomerHomeScreenState extends ConsumerState<CustomerHomeScreen> {
               onChanged: (t) {
                 if (t == OrderType.delivery) {
                   _maybeRequestDeliveryLocation();
-                } else if (ref.read(needsBranchChoiceProvider)) {
-                  context.push('/branches');
+                } else {
+                  // عند أكثر من فرع: الضغط على «استلام» أو «استلام سيارة» يفتح اختيار الفرع
+                  final branches = ref.read(branchesProvider).valueOrNull ?? const [];
+                  if (branches.length > 1) context.push('/branches');
                 }
               },
             ),
