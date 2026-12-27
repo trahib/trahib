@@ -38,6 +38,7 @@ import '../../auth/widgets/guest_checkout_sheet.dart';
 import '../models/delivery_location_result.dart';
 import 'delivery_location_picker_screen.dart' deferred as location_picker;
 import '../providers/menu_provider.dart';
+import '../../../shared/widgets/brand.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
   const CartScreen({super.key});
@@ -583,7 +584,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
     final paymentMethod = _paymentMethodFor(settings, isDelivery, cartTotal);
     final isOpen = settings.openFor(tester: ref.watch(isMaintenanceTesterProvider));
 
-    return Scaffold(
+    return BrandWidthFrame(child: Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.myCart),
         leading: IconButton(
@@ -871,7 +872,7 @@ class _CartScreenState extends ConsumerState<CartScreen> {
                 ],
               ),
             ),
-    );
+    ));
   }
 }
 

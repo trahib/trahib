@@ -8,6 +8,7 @@ import '../../../core/theme/k_design.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/gradient_container.dart';
 import '../../auth/widgets/guest_checkout_sheet.dart';
+import '../../../shared/widgets/brand.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -41,7 +42,7 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider);
 
-    return Scaffold(
+    return BrandWidthFrame(child: Scaffold(
       appBar: AppBar(
         title: const Text(AppStrings.profile),
         leading: IconButton(
@@ -90,7 +91,7 @@ class ProfileScreen extends ConsumerWidget {
           ],
         ],
       ),
-    );
+    ));
   }
 }
 
