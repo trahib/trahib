@@ -3,7 +3,7 @@
 // Firestore. الهاتف يُطابَق بعد توحيده فقط (أرقام فقط). نفس القائمة في
 // firestore.rules (isSuperPhone) و cloudflare/receipts.js و cloudflare/lean-payments/staff.js
 abstract class SystemAdmins {
-  static const List<String> _superAdminPhones = ['0599999990', '0599999991'];
+  static const List<String> _superAdminPhones = ['0506070019'];
 
   static bool isSuperAdmin(String phone) =>
       _superAdminPhones.any((p) => _normalize(phone) == _normalize(p));

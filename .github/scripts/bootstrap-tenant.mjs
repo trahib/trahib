@@ -8,7 +8,7 @@ import { createSign, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 // نفس أرقام مدراء النظام في lib/core/constants/system_admins.dart
-const SUPER_ADMIN_PHONES = ["0599999990", "0599999991"];
+const SUPER_ADMIN_PHONES = ["0506070019"];
 
 const fail = (msg) => {
   console.log(`::error::${String(msg).replace(/\r?\n/g, " ").slice(0, 1500)}`);
