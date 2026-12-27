@@ -12,7 +12,7 @@
   "FIREBASE_AUTH_DOMAIN": "trahib-d7ba5.firebaseapp.com",
   "FIREBASE_STORAGE_BUCKET": "trahib-d7ba5.firebasestorage.app",
   "WORKER_URL": "https://YOUR-PAYMENTS-WORKER.workers.dev",
-  "IMAGE_WORKER_URL": "https://YOUR-IMAGE-WORKER.workers.dev",
+  "IMAGE_WORKER_URL": "https://restaurant-images.trahib-sa.workers.dev",
   "CLOUDINARY_CLOUD_NAME": "vwun0tmi",
   "CLOUDINARY_UPLOAD_PRESET": "trahib_menu",
   "FEATURES": "",

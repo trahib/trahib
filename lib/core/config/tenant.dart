@@ -19,7 +19,7 @@ abstract class Tenant {
       String.fromEnvironment('FIREBASE_STORAGE_BUCKET', defaultValue: 'trahib-d7ba5.firebasestorage.app');
 
   static const String imageWorkerUrl =
-      String.fromEnvironment('IMAGE_WORKER_URL', defaultValue: 'https://YOUR-IMAGE-WORKER.workers.dev');
+      String.fromEnvironment('IMAGE_WORKER_URL', defaultValue: 'https://restaurant-images.trahib-sa.workers.dev');
 
   // خادم الصور (cloudflare/worker.js) يوقّع الرفع ويحذف الصور القديمة. قبل نشره
   // ترفع الإدارة الصور مباشرة إلى Cloudinary بإعداد رفع غير موقّع (upload preset)
